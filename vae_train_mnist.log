@@ -1,0 +1,158 @@
+/vol/bitbucket/jl3821/DL_CW_2_jl3821/vae_train_mnist.py:284: TracerWarning: Converting a tensor to a Python boolean might cause the trace to be incorrect. We can't record the data flow of Python values, so this value will be treated as a constant in the future. This means that the trace might not generalize to other inputs!
+  if torch.isnan(out).any() or torch.isinf(out).any():
+GPU 0: Tesla T4
+Total Memory: 14.6GB
+Allocated Memory: 0.0GB
+Free Memory: 14.6GB
+Using GPU 0 with 14.6GB free VRAM
+/vol/bitbucket/jl3821/DL_CW_2_jl3821
+Using cuda
+Total number of parameters is: 741121
+VAE(
+  (encoder): Sequential(
+    (0): Conv2d(1, 32, kernel_size=(4, 4), stride=(2, 2), padding=(1, 1))
+    (1): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (2): LeakyReLU(negative_slope=0.1)
+    (3): Dropout2d(p=0.2, inplace=False)
+    (4): Conv2d(32, 128, kernel_size=(4, 4), stride=(2, 2), padding=(1, 1))
+    (5): BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (6): LeakyReLU(negative_slope=0.1)
+    (7): Dropout2d(p=0.2, inplace=False)
+  )
+  (fc_mu): Linear(in_features=6272, out_features=32, bias=True)
+  (fc_logvar): Linear(in_features=6272, out_features=32, bias=True)
+  (decoder_fc): Linear(in_features=32, out_features=6272, bias=True)
+  (decoder): Sequential(
+    (0): ConvTranspose2d(128, 32, kernel_size=(4, 4), stride=(2, 2), padding=(1, 1))
+    (1): BatchNorm2d(32, eps=1e-05, momentum=0.1, affine=True, track_running_stats=True)
+    (2): LeakyReLU(negative_slope=0.1)
+    (3): Dropout2d(p=0.2, inplace=False)
+    (4): ConvTranspose2d(32, 1, kernel_size=(4, 4), stride=(2, 2), padding=(1, 1))
+    (5): Sigmoid()
+  )
+)
+Epoch: 0, train loss = 95.38, train NLL loss = 95.38, train KLD loss = 0.00, test loss = 63.98, lr = 0.00280
+Epoch: 1, train loss = 83.58, train NLL loss = 74.31, train KLD loss = 9.26, test loss = 68.65, lr = 0.00280
+Epoch: 2, train loss = 76.16, train NLL loss = 68.37, train KLD loss = 7.80, test loss = 71.06, lr = 0.00280
+Epoch: 3, train loss = 78.07, train NLL loss = 67.90, train KLD loss = 10.17, test loss = 73.77, lr = 0.00280
+Epoch: 4, train loss = 80.28, train NLL loss = 67.98, train KLD loss = 12.31, test loss = 76.17, lr = 0.00280
+Epoch: 5, train loss = 82.58, train NLL loss = 68.38, train KLD loss = 14.20, test loss = 78.53, lr = 0.00280
+Epoch: 6, train loss = 84.79, train NLL loss = 68.87, train KLD loss = 15.92, test loss = 81.55, lr = 0.00280
+Epoch: 7, train loss = 86.91, train NLL loss = 69.43, train KLD loss = 17.48, test loss = 83.32, lr = 0.00280
+Epoch: 8, train loss = 88.94, train NLL loss = 70.05, train KLD loss = 18.89, test loss = 85.25, lr = 0.00280
+Epoch: 9, train loss = 90.98, train NLL loss = 70.84, train KLD loss = 20.14, test loss = 87.22, lr = 0.00280
+Epoch: 10, train loss = 92.75, train NLL loss = 71.51, train KLD loss = 21.24, test loss = 89.12, lr = 0.00280
+Epoch: 11, train loss = 94.53, train NLL loss = 72.25, train KLD loss = 22.28, test loss = 90.93, lr = 0.00280
+Epoch: 12, train loss = 96.23, train NLL loss = 73.03, train KLD loss = 23.20, test loss = 93.03, lr = 0.00280
+Epoch: 13, train loss = 97.79, train NLL loss = 73.72, train KLD loss = 24.07, test loss = 94.43, lr = 0.00280
+Epoch: 14, train loss = 99.43, train NLL loss = 74.54, train KLD loss = 24.88, test loss = 96.21, lr = 0.00280
+Epoch: 15, train loss = 100.92, train NLL loss = 75.27, train KLD loss = 25.66, test loss = 97.48, lr = 0.00280
+Epoch: 16, train loss = 102.39, train NLL loss = 76.04, train KLD loss = 26.35, test loss = 98.85, lr = 0.00280
+Epoch: 17, train loss = 103.86, train NLL loss = 76.82, train KLD loss = 27.04, test loss = 101.07, lr = 0.00280
+Epoch: 18, train loss = 105.16, train NLL loss = 77.50, train KLD loss = 27.66, test loss = 101.73, lr = 0.00280
+Epoch: 19, train loss = 106.46, train NLL loss = 78.22, train KLD loss = 28.24, test loss = 103.04, lr = 0.00280
+Epoch: 20, train loss = 107.80, train NLL loss = 79.02, train KLD loss = 28.78, test loss = 104.12, lr = 0.00280
+Epoch: 21, train loss = 107.61, train NLL loss = 78.97, train KLD loss = 28.64, test loss = 103.95, lr = 0.00280
+Epoch: 22, train loss = 107.40, train NLL loss = 78.91, train KLD loss = 28.50, test loss = 103.74, lr = 0.00280
+Epoch: 23, train loss = 107.23, train NLL loss = 78.84, train KLD loss = 28.39, test loss = 103.50, lr = 0.00280
+Epoch: 24, train loss = 107.19, train NLL loss = 78.86, train KLD loss = 28.33, test loss = 103.71, lr = 0.00280
+Epoch: 25, train loss = 107.00, train NLL loss = 78.76, train KLD loss = 28.24, test loss = 103.41, lr = 0.00280
+Epoch: 26, train loss = 106.89, train NLL loss = 78.70, train KLD loss = 28.20, test loss = 103.76, lr = 0.00280
+Epoch: 27, train loss = 106.80, train NLL loss = 78.63, train KLD loss = 28.17, test loss = 103.20, lr = 0.00280
+Epoch: 28, train loss = 106.72, train NLL loss = 78.64, train KLD loss = 28.08, test loss = 103.40, lr = 0.00280
+Epoch: 29, train loss = 106.62, train NLL loss = 78.57, train KLD loss = 28.06, test loss = 102.98, lr = 0.00280
+Epoch: 30, train loss = 106.58, train NLL loss = 78.52, train KLD loss = 28.06, test loss = 103.01, lr = 0.00280
+Epoch: 31, train loss = 106.49, train NLL loss = 78.48, train KLD loss = 28.00, test loss = 102.94, lr = 0.00280
+Epoch: 32, train loss = 106.41, train NLL loss = 78.46, train KLD loss = 27.95, test loss = 102.98, lr = 0.00280
+Epoch: 33, train loss = 106.36, train NLL loss = 78.41, train KLD loss = 27.95, test loss = 102.68, lr = 0.00280
+Epoch: 34, train loss = 106.28, train NLL loss = 78.40, train KLD loss = 27.88, test loss = 102.65, lr = 0.00280
+Epoch: 35, train loss = 106.23, train NLL loss = 78.35, train KLD loss = 27.88, test loss = 103.12, lr = 0.00280
+Epoch: 36, train loss = 106.10, train NLL loss = 78.28, train KLD loss = 27.82, test loss = 102.47, lr = 0.00280
+Epoch: 37, train loss = 106.09, train NLL loss = 78.29, train KLD loss = 27.80, test loss = 102.46, lr = 0.00280
+Epoch: 38, train loss = 106.05, train NLL loss = 78.24, train KLD loss = 27.81, test loss = 102.28, lr = 0.00280
+Epoch: 39, train loss = 105.97, train NLL loss = 78.22, train KLD loss = 27.75, test loss = 102.28, lr = 0.00280
+Epoch: 40, train loss = 105.96, train NLL loss = 78.19, train KLD loss = 27.76, test loss = 102.13, lr = 0.00280
+Epoch: 41, train loss = 105.82, train NLL loss = 78.15, train KLD loss = 27.68, test loss = 102.24, lr = 0.00280
+Epoch: 42, train loss = 105.79, train NLL loss = 78.13, train KLD loss = 27.65, test loss = 102.05, lr = 0.00280
+Epoch: 43, train loss = 105.82, train NLL loss = 78.13, train KLD loss = 27.69, test loss = 102.20, lr = 0.00280
+Epoch: 44, train loss = 105.73, train NLL loss = 78.09, train KLD loss = 27.64, test loss = 102.31, lr = 0.00280
+Epoch: 45, train loss = 105.75, train NLL loss = 78.12, train KLD loss = 27.62, test loss = 101.97, lr = 0.00280
+Epoch: 46, train loss = 105.61, train NLL loss = 78.03, train KLD loss = 27.58, test loss = 102.19, lr = 0.00280
+Epoch: 47, train loss = 105.63, train NLL loss = 78.07, train KLD loss = 27.57, test loss = 102.26, lr = 0.00280
+Epoch: 48, train loss = 105.63, train NLL loss = 78.03, train KLD loss = 27.60, test loss = 101.85, lr = 0.00280
+Epoch: 49, train loss = 105.55, train NLL loss = 77.99, train KLD loss = 27.56, test loss = 101.98, lr = 0.00280
+Epoch: 50, train loss = 105.04, train NLL loss = 77.48, train KLD loss = 27.56, test loss = 101.50, lr = 0.00140
+Epoch: 51, train loss = 104.93, train NLL loss = 77.40, train KLD loss = 27.54, test loss = 101.55, lr = 0.00140
+Epoch: 52, train loss = 104.91, train NLL loss = 77.38, train KLD loss = 27.53, test loss = 101.54, lr = 0.00140
+Epoch: 53, train loss = 104.84, train NLL loss = 77.32, train KLD loss = 27.52, test loss = 101.26, lr = 0.00140
+Epoch: 54, train loss = 104.89, train NLL loss = 77.37, train KLD loss = 27.51, test loss = 101.21, lr = 0.00140
+Epoch: 55, train loss = 104.86, train NLL loss = 77.33, train KLD loss = 27.53, test loss = 101.41, lr = 0.00140
+Epoch: 56, train loss = 104.84, train NLL loss = 77.32, train KLD loss = 27.52, test loss = 101.17, lr = 0.00140
+Epoch: 57, train loss = 104.77, train NLL loss = 77.31, train KLD loss = 27.46, test loss = 101.29, lr = 0.00140
+Epoch: 58, train loss = 104.72, train NLL loss = 77.29, train KLD loss = 27.43, test loss = 101.31, lr = 0.00140
+Epoch: 59, train loss = 104.77, train NLL loss = 77.32, train KLD loss = 27.45, test loss = 101.07, lr = 0.00140
+Epoch: 60, train loss = 104.74, train NLL loss = 77.29, train KLD loss = 27.45, test loss = 101.24, lr = 0.00140
+Epoch: 61, train loss = 104.74, train NLL loss = 77.30, train KLD loss = 27.45, test loss = 101.21, lr = 0.00140
+Epoch: 62, train loss = 104.71, train NLL loss = 77.26, train KLD loss = 27.44, test loss = 101.26, lr = 0.00140
+Epoch: 63, train loss = 104.70, train NLL loss = 77.26, train KLD loss = 27.43, test loss = 101.12, lr = 0.00140
+Epoch: 64, train loss = 104.66, train NLL loss = 77.27, train KLD loss = 27.40, test loss = 101.23, lr = 0.00140
+Epoch: 65, train loss = 104.62, train NLL loss = 77.24, train KLD loss = 27.37, test loss = 101.02, lr = 0.00140
+Epoch: 66, train loss = 104.65, train NLL loss = 77.22, train KLD loss = 27.43, test loss = 101.07, lr = 0.00140
+Epoch: 67, train loss = 104.60, train NLL loss = 77.23, train KLD loss = 27.37, test loss = 100.88, lr = 0.00140
+Epoch: 68, train loss = 104.64, train NLL loss = 77.23, train KLD loss = 27.41, test loss = 100.99, lr = 0.00140
+Epoch: 69, train loss = 104.61, train NLL loss = 77.24, train KLD loss = 27.37, test loss = 100.93, lr = 0.00140
+Epoch: 70, train loss = 104.59, train NLL loss = 77.25, train KLD loss = 27.34, test loss = 101.08, lr = 0.00140
+Epoch: 71, train loss = 104.58, train NLL loss = 77.21, train KLD loss = 27.37, test loss = 100.97, lr = 0.00140
+Epoch: 72, train loss = 104.55, train NLL loss = 77.19, train KLD loss = 27.35, test loss = 101.03, lr = 0.00140
+Epoch: 73, train loss = 104.56, train NLL loss = 77.22, train KLD loss = 27.34, test loss = 100.80, lr = 0.00140
+Epoch: 74, train loss = 104.56, train NLL loss = 77.22, train KLD loss = 27.34, test loss = 101.00, lr = 0.00140
+Epoch: 75, train loss = 104.50, train NLL loss = 77.18, train KLD loss = 27.32, test loss = 100.87, lr = 0.00140
+Epoch: 76, train loss = 104.49, train NLL loss = 77.20, train KLD loss = 27.28, test loss = 100.81, lr = 0.00140
+Epoch: 77, train loss = 104.49, train NLL loss = 77.19, train KLD loss = 27.30, test loss = 101.14, lr = 0.00140
+Epoch: 78, train loss = 104.49, train NLL loss = 77.19, train KLD loss = 27.30, test loss = 100.73, lr = 0.00140
+Epoch: 79, train loss = 104.44, train NLL loss = 77.17, train KLD loss = 27.27, test loss = 101.00, lr = 0.00140
+Epoch: 80, train loss = 104.47, train NLL loss = 77.17, train KLD loss = 27.30, test loss = 100.71, lr = 0.00140
+Epoch: 81, train loss = 104.44, train NLL loss = 77.18, train KLD loss = 27.26, test loss = 100.79, lr = 0.00140
+Epoch: 82, train loss = 104.49, train NLL loss = 77.19, train KLD loss = 27.30, test loss = 100.99, lr = 0.00140
+Epoch: 83, train loss = 104.40, train NLL loss = 77.14, train KLD loss = 27.26, test loss = 100.70, lr = 0.00140
+Epoch: 84, train loss = 104.39, train NLL loss = 77.15, train KLD loss = 27.24, test loss = 100.80, lr = 0.00140
+Epoch: 85, train loss = 104.40, train NLL loss = 77.15, train KLD loss = 27.24, test loss = 100.95, lr = 0.00140
+Epoch: 86, train loss = 104.43, train NLL loss = 77.16, train KLD loss = 27.26, test loss = 100.74, lr = 0.00140
+Epoch: 87, train loss = 104.41, train NLL loss = 77.16, train KLD loss = 27.26, test loss = 100.61, lr = 0.00140
+Epoch: 88, train loss = 104.41, train NLL loss = 77.16, train KLD loss = 27.25, test loss = 100.98, lr = 0.00140
+Epoch: 89, train loss = 104.39, train NLL loss = 77.16, train KLD loss = 27.23, test loss = 100.73, lr = 0.00140
+Epoch: 90, train loss = 104.39, train NLL loss = 77.16, train KLD loss = 27.23, test loss = 100.76, lr = 0.00140
+Epoch: 91, train loss = 104.34, train NLL loss = 77.10, train KLD loss = 27.24, test loss = 100.79, lr = 0.00140
+Epoch: 92, train loss = 104.34, train NLL loss = 77.13, train KLD loss = 27.21, test loss = 100.62, lr = 0.00140
+Epoch: 93, train loss = 104.32, train NLL loss = 77.14, train KLD loss = 27.18, test loss = 100.63, lr = 0.00140
+Epoch: 94, train loss = 104.28, train NLL loss = 77.12, train KLD loss = 27.16, test loss = 100.95, lr = 0.00140
+Epoch: 95, train loss = 104.27, train NLL loss = 77.13, train KLD loss = 27.15, test loss = 101.15, lr = 0.00140
+Epoch: 96, train loss = 104.26, train NLL loss = 77.09, train KLD loss = 27.16, test loss = 100.88, lr = 0.00140
+Epoch: 97, train loss = 104.28, train NLL loss = 77.12, train KLD loss = 27.16, test loss = 100.63, lr = 0.00140
+Epoch: 98, train loss = 104.25, train NLL loss = 77.10, train KLD loss = 27.16, test loss = 100.61, lr = 0.00140
+Epoch: 99, train loss = 104.29, train NLL loss = 77.12, train KLD loss = 27.17, test loss = 100.76, lr = 0.00140
+Epoch: 100, train loss = 104.02, train NLL loss = 76.87, train KLD loss = 27.15, test loss = 100.52, lr = 0.00070
+Epoch: 101, train loss = 103.95, train NLL loss = 76.80, train KLD loss = 27.15, test loss = 100.28, lr = 0.00070
+Epoch: 102, train loss = 103.94, train NLL loss = 76.78, train KLD loss = 27.15, test loss = 100.33, lr = 0.00070
+Epoch: 103, train loss = 103.91, train NLL loss = 76.77, train KLD loss = 27.13, test loss = 100.32, lr = 0.00070
+Epoch: 104, train loss = 103.94, train NLL loss = 76.79, train KLD loss = 27.15, test loss = 100.27, lr = 0.00070
+Epoch: 105, train loss = 103.95, train NLL loss = 76.77, train KLD loss = 27.18, test loss = 100.43, lr = 0.00070
+Epoch: 106, train loss = 103.95, train NLL loss = 76.79, train KLD loss = 27.16, test loss = 100.28, lr = 0.00070
+Epoch: 107, train loss = 103.89, train NLL loss = 76.77, train KLD loss = 27.13, test loss = 100.30, lr = 0.00070
+Epoch: 108, train loss = 103.90, train NLL loss = 76.75, train KLD loss = 27.14, test loss = 100.37, lr = 0.00070
+Epoch: 109, train loss = 103.86, train NLL loss = 76.74, train KLD loss = 27.12, test loss = 100.41, lr = 0.00070
+Epoch: 110, train loss = 103.88, train NLL loss = 76.74, train KLD loss = 27.14, test loss = 100.22, lr = 0.00070
+Epoch: 111, train loss = 103.88, train NLL loss = 76.75, train KLD loss = 27.13, test loss = 100.24, lr = 0.00070
+Epoch: 112, train loss = 103.83, train NLL loss = 76.72, train KLD loss = 27.11, test loss = 100.21, lr = 0.00070
+Epoch: 113, train loss = 103.88, train NLL loss = 76.75, train KLD loss = 27.13, test loss = 100.31, lr = 0.00070
+Epoch: 114, train loss = 103.82, train NLL loss = 76.75, train KLD loss = 27.07, test loss = 100.27, lr = 0.00070
+Epoch: 115, train loss = 103.83, train NLL loss = 76.72, train KLD loss = 27.11, test loss = 100.35, lr = 0.00070
+Epoch: 116, train loss = 103.85, train NLL loss = 76.73, train KLD loss = 27.11, test loss = 100.26, lr = 0.00070
+Epoch: 117, train loss = 103.84, train NLL loss = 76.74, train KLD loss = 27.10, test loss = 100.33, lr = 0.00070
+Epoch: 118, train loss = 103.87, train NLL loss = 76.76, train KLD loss = 27.12, test loss = 100.21, lr = 0.00070
+Epoch: 119, train loss = 103.86, train NLL loss = 76.75, train KLD loss = 27.11, test loss = 100.31, lr = 0.00070
+Epoch: 120, train loss = 103.84, train NLL loss = 76.75, train KLD loss = 27.09, test loss = 100.40, lr = 0.00070
+Epoch: 121, train loss = 103.80, train NLL loss = 76.71, train KLD loss = 27.09, test loss = 100.17, lr = 0.00070
+Epoch: 122, train loss = 103.85, train NLL loss = 76.74, train KLD loss = 27.11, test loss = 100.14, lr = 0.00070
+Epoch: 123, train loss = 103.79, train NLL loss = 76.73, train KLD loss = 27.06, test loss = 100.08, lr = 0.00070
+Epoch: 124, train loss = 103.84, train NLL loss = 76.73, train KLD loss = 27.11, test loss = 100.17, lr = 0.00070
