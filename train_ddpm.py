@@ -124,16 +124,8 @@ else:
 WORKING_ENV = 'LABS' # Can be LABS, COLAB, PAPERSPACE, SAGEMAKER
 USERNAME = 'jl3821' # If working on Lab Machines - Your college username
 assert WORKING_ENV in ['DOCCLUSTER', 'LABS', 'COLAB', 'LOCAL']
-                       
-if WORKING_ENV == 'COLAB':
-    from google.colab import drive
-    %load_ext google.colab.data_table
-    dl_cw2_repo_path = 'dl_cw2/' # path in your gdrive to the repo
-    content_path = f'/content/drive/MyDrive/{dl_cw2_repo_path}' # path to gitrepo in gdrive after mounting
-    data_path = './data/' # save the data locally
-    drive.mount('/content/drive/') # Outputs will be saved in your google drive
 
-elif WORKING_ENV == 'LABS' or WORKING_ENV == 'DOCCLUSTER':
+if WORKING_ENV == 'LABS' or WORKING_ENV == 'DOCCLUSTER':
     content_path = f'/vol/bitbucket/{USERNAME}/DL_CW_2_jl3821/' # You may want to change this
     data_path = f'/vol/bitbucket/{USERNAME}/DL_CW_2_jl3821/data'
     # Your python env and training data should be on bitbucket
@@ -817,52 +809,52 @@ print(f'Using {device}')
 #     plt.figure(figsize = (8,8))
 #     show(samples)
 
-# %% [markdown]
-# ### Discussion
-# Provide a brief analysis of your loss curves and reconstructions: 
-# * What do you observe in the behaviour of the log-likelihood loss and the KL loss (increasing/decreasing)?
-# * Can you intuitively explain if this behaviour is desirable? 
-# * What is posterior collapse and did you observe it during training (i.e. when the KL is too small during the early stages of training)? 
-#     * If yes, how did you mitigate it? How did this phenomenon reflect on your output samples?
-#     * If no, why do you think that is?
+# # %% [markdown]
+# # ### Discussion
+# # Provide a brief analysis of your loss curves and reconstructions: 
+# # * What do you observe in the behaviour of the log-likelihood loss and the KL loss (increasing/decreasing)?
+# # * Can you intuitively explain if this behaviour is desirable? 
+# # * What is posterior collapse and did you observe it during training (i.e. when the KL is too small during the early stages of training)? 
+# #     * If yes, how did you mitigate it? How did this phenomenon reflect on your output samples?
+# #     * If no, why do you think that is?
 
-# %% [markdown]
-# ### Your Answer (3 points)
+# # %% [markdown]
+# # ### Your Answer (3 points)
 
-# %% [markdown]
-# I did observe this. Initially I set beta to be quite large. When this was the case, the NLL loss was essentially ignored, and instead the KL divergence loss was 0 while the reconstruction loss was very high.  
-# 
-# To mitigate this I set beta to be very low, and then I observed fantastic reconstruction results, but the KL divergence term remained high throughout.  
-# 
-# To find a good balance, I utilised KL annealing where the value of beta increases with the number of epochs, until it reaches its final value of 1. The value of beta does not exceed this to prevent posterior collapse from re-occuring.
+# # %% [markdown]
+# # I did observe this. Initially I set beta to be quite large. When this was the case, the NLL loss was essentially ignored, and instead the KL divergence loss was 0 while the reconstruction loss was very high.  
+# # 
+# # To mitigate this I set beta to be very low, and then I observed fantastic reconstruction results, but the KL divergence term remained high throughout.  
+# # 
+# # To find a good balance, I utilised KL annealing where the value of beta increases with the number of epochs, until it reaches its final value of 1. The value of beta does not exceed this to prevent posterior collapse from re-occuring.
 
-# %% [markdown]
-# <!-- END QUESTION -->
-# 
-# 
-# ## Part 1.3 - Latent Space Exploration (10 points)
-# 
-# In this question you are asked to qualitatively assess the learned representations that your model has learned. In particular:
-# 
-# a. Dimensionality Reduction of learned embeddings
-# 
-# b. Interpolating in the latent space
-# 
-# ### Part 1.3a - T-SNE on Embeddings (5 Points)
-# Extract the latent representations of the test set and visualize them using [T-SNE](https://en.wikipedia.org/wiki/T-distributed_stochastic_neighbor_embedding)  [(see implementation)](https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html). You can use a T-SNE implementation from a library such as scikit-learn. 
-# 
-# You are encouraged to also produce a matplotlib plot (please use different colours for each digit class) with different (max 4) perplexity values (e.g. 3, 30, 50).
+# # %% [markdown]
+# # <!-- END QUESTION -->
+# # 
+# # 
+# # ## Part 1.3 - Latent Space Exploration (10 points)
+# # 
+# # In this question you are asked to qualitatively assess the learned representations that your model has learned. In particular:
+# # 
+# # a. Dimensionality Reduction of learned embeddings
+# # 
+# # b. Interpolating in the latent space
+# # 
+# # ### Part 1.3a - T-SNE on Embeddings (5 Points)
+# # Extract the latent representations of the test set and visualize them using [T-SNE](https://en.wikipedia.org/wiki/T-distributed_stochastic_neighbor_embedding)  [(see implementation)](https://scikit-learn.org/stable/modules/generated/sklearn.manifold.TSNE.html). You can use a T-SNE implementation from a library such as scikit-learn. 
+# # 
+# # You are encouraged to also produce a matplotlib plot (please use different colours for each digit class) with different (max 4) perplexity values (e.g. 3, 30, 50).
 
-# %% [markdown]
-# <!-- BEGIN QUESTION -->
-# 
-# 
+# # %% [markdown]
+# # <!-- BEGIN QUESTION -->
+# # 
+# # 
 
-# %%
-# *CODE FOR PART 1.3a IN THIS CELL
-#######################################################################
-#                       ** START OF YOUR CODE **
-#######################################################################
+# # %%
+# # *CODE FOR PART 1.3a IN THIS CELL
+# #######################################################################
+# #                       ** START OF YOUR CODE **
+# #######################################################################
 # from sklearn.manifold import TSNE
 
 # #! You can vary the size of the test set for quick debugging. We recommend 1000 to 10000 to final tests
@@ -1979,42 +1971,42 @@ def ddpm_schedules(beta1: float, beta2: float, T: int) -> Dict[str, torch.Tensor
 # %%
 # CODE FOR PART 2.2b simple CNN IN THIS CELL (or use cell below for UNet with or without positional encoding)
 
-from torchvision.utils import save_image, make_grid
-import torch.nn as nn
+# from torchvision.utils import save_image, make_grid
+# import torch.nn as nn
 
-block = lambda ic, oc: nn.Sequential(
-    nn.Conv2d(ic, oc, 7, padding=3),
-    nn.BatchNorm2d(oc),
-    nn.LeakyReLU(),
-)
+# block = lambda ic, oc: nn.Sequential(
+#     nn.Conv2d(ic, oc, 7, padding=3),
+#     nn.BatchNorm2d(oc),
+#     nn.LeakyReLU(),
+# )
 
-class SimpleEpsModel(nn.Module):
-    """
-    Basically, any universal R^n -> R^n model should work for denoising, so try some very simple CNN.
-    """
+# class SimpleEpsModel(nn.Module):
+#     """
+#     Basically, any universal R^n -> R^n model should work for denoising, so try some very simple CNN.
+#     """
 
-    def __init__(self, n_channel: int) -> None:
-        super(SimpleEpsModel, self).__init__()
-        #######################################################################
-        #                       ** START OF YOUR CODE **
-        #######################################################################
-        ...
-        #######################################################################
-        #                       ** END OF YOUR CODE **
-        #######################################################################
+#     def __init__(self, n_channel: int) -> None:
+#         super(SimpleEpsModel, self).__init__()
+#         #######################################################################
+#         #                       ** START OF YOUR CODE **
+#         #######################################################################
+#         ...
+#         #######################################################################
+#         #                       ** END OF YOUR CODE **
+#         #######################################################################
 
-    def forward(self, x, t) -> torch.Tensor:
-        #######################################################################
-        #                       ** START OF YOUR CODE **
-        #######################################################################
-        # In the paper, they used Tr-like positional embeddings but t is not absolutly necessary, depending on your model.
-        ...
-        #######################################################################
-        #                       ** END OF YOUR CODE **
-        #######################################################################
+#     def forward(self, x, t) -> torch.Tensor:
+#         #######################################################################
+#         #                       ** START OF YOUR CODE **
+#         #######################################################################
+#         # In the paper, they used Tr-like positional embeddings but t is not absolutly necessary, depending on your model.
+#         ...
+#         #######################################################################
+#         #                       ** END OF YOUR CODE **
+#         #######################################################################
     
-eps_model = SimpleEpsModel(4)
-print("Num params: ", sum(p.numel() for p in eps_model.parameters()))
+# eps_model = SimpleEpsModel(4)
+# print("Num params: ", sum(p.numel() for p in eps_model.parameters()))
 
 # %%
 import torch
@@ -2049,10 +2041,16 @@ class Block(nn.Module):
         
         if up:
             self.conv1 = nn.Conv2d(2*in_ch, out_ch, 3, padding=1) # for the concatenated data
-            self.transform = nn.ConvTranspose2d(out_ch, out_ch, kernel_size=2, stride=2)
+            
+            # bad fix, but works for now
+            if (out_ch == 256):
+                self.transform = nn.ConvTranspose2d(out_ch, out_ch, kernel_size=2, stride=2, output_padding=1)
+            else:
+                self.transform = nn.ConvTranspose2d(out_ch, out_ch, kernel_size=2, stride=2)
         else:
             self.conv1 = nn.Conv2d(in_ch, out_ch, 3, padding=1)
-            self.transform = nn.MaxPool2d(kernel_size=2, ceil_mode=True)
+            # self.transform = nn.MaxPool2d(kernel_size=2, ceil_mode=True)
+            self.transform = nn.Conv2d(out_ch, out_ch, kernel_size=2, stride=2)
         
         self.conv2 = nn.Conv2d(out_ch, out_ch, 3, padding=1)
         # define both for gradient purposes
@@ -2255,7 +2253,9 @@ class SimpleUnet(nn.Module):
         # Downsampling path
         for down in self.downs:
             # print("down")
+            # print("in: ", x.shape)
             x = down(x, t)
+            # print("out: ", x.shape)
             residual_inputs.append(x)
             # print(x)
             # print(x.shape)
@@ -2267,12 +2267,14 @@ class SimpleUnet(nn.Module):
         # Upsampling path with skip connections
         for up in self.ups:
             residual_x = residual_inputs.pop()
+            # print(residual_x.shape)
+            # print(x.shape)
             # print("concat")
             # print(residual_x.shape)
             # print(x.shape)
-            if x.shape[-2:] != residual_x.shape[-2:]:
+            # if x.shape[-2:] != residual_x.shape[-2:]:
                 # Adjust size using interpolation or padding
-                x = nn.functional.interpolate(x, size=residual_x.shape[-2:], mode='bilinear', align_corners=False)
+                # x = nn.functional.interpolate(x, size=residual_x.shape[-2:], mode='bilinear', align_corners=False)
             x = torch.cat((x, residual_x), dim=1)  # Skip connection
             # print("up")
             x = up(x, t)
@@ -2472,72 +2474,72 @@ class DDPM(nn.Module):
 # %%
 # CODE FOR PART 2.2d IN THIS CELL 
 
-# import torch.distributions as dist
+import torch.distributions as dist
 
 # Helper function to display tensor images
-# def show_tensor_image(image):
-#     reverse_transforms = transforms.Compose([
-#         transforms.ToPILImage(),
-#     ])
-#     # Take first image of batch
-#     if len(image.shape) == 4:
-#         image = image[0, :, :, :] 
-#     plt.imshow(reverse_transforms(image))
+def show_tensor_image(image):
+    reverse_transforms = transforms.Compose([
+        transforms.ToPILImage(),
+    ])
+    # Take first image of batch
+    if len(image.shape) == 4:
+        image = image[0, :, :, :] 
+    plt.imshow(reverse_transforms(image))
 
 # Set up DDPM model parameters
-# print("Setting up DDPM model with 1000 timesteps...")
-# T = 1000
+print("Setting up DDPM model with 1000 timesteps...")
+T = 1000
 
-# #######################################################################
-# #                       ** START OF YOUR CODE **
-# #######################################################################
+#######################################################################
+#                       ** START OF YOUR CODE **
+#######################################################################
 
-# ddpm = DDPM(
-#     eps_model=SimpleUnet(),
-#     betas=(1e-4, 0.02),
-#     n_T=T
-# ).to(device)
+ddpm = DDPM(
+    eps_model=SimpleUnet(),
+    betas=(1e-4, 0.02),
+    n_T=T
+).to(device)
 
-# # Get a sample image and encode it to latent space
-# print("\nStep 1: Loading and encoding a sample hot dog image")
-# image = next(iter(hotdogdata_loader_test_112))[0]
-# print(f"Original image shape: {image.shape}")
+# Get a sample image and encode it to latent space
+print("\nStep 1: Loading and encoding a sample hot dog image")
+image = next(iter(hotdogdata_loader_test_112))[0]
+print(f"Original image shape: {image.shape}")
 
-# image = image.to(device)
+image = image.to(device)
 
 # with torch.no_grad():
-#     emb = sd_vae.encode(image)
+emb = sd_vae.encode(image)
 
-# latent_shape = emb.shape
-# print(f"Encoded latent shape: {emb.shape}")
+latent_shape = emb.shape
+print(f"Encoded latent shape: {emb.shape}")
 
-# # Visualize forward diffusion process
-# print("\nStep 2: Visualizing forward diffusion process over time")
-# print("Creating plot with 10 timesteps from t=0 to t=T...")
-# plt.figure(figsize=(20,2))  
-# plt.axis('off')
-# num_images = 10
-# stepsize = int(T/num_images)
+# Visualize forward diffusion process
+print("\nStep 2: Visualizing forward diffusion process over time")
+print("Creating plot with 10 timesteps from t=0 to t=T...")
+plt.figure(figsize=(20,2))  
+plt.axis('off')
+num_images = 10
+stepsize = int(T/num_images)
 
-# # Apply noise gradually and show results
-# print("\nStep 3: Applying noise gradually and decoding at each step...")
-# for idx in range(0, T, stepsize):
-#     # print("idx: ", idx)
-#     # Create timestep tensor
-#     t = torch.tensor([idx], device=device)
-#     # t = torch.tensor([idx])
-#     # t = torch.arange(idx, idx+stepsize)
-#     # print("t: ", t)
+# Apply noise gradually and show results
+print("\nStep 3: Applying noise gradually and decoding at each step...")
+for idx in range(0, T, stepsize):
+    # print("idx: ", idx)
+    # Create timestep tensor
+    t = torch.tensor([idx], device=device)
+    # t = torch.tensor([idx])
+    # t = torch.arange(idx, idx+stepsize)
+    # print("t: ", t)
     
-#     plt.subplot(1, num_images, int(idx/stepsize) + 1)
-#     plt.axis('off')
+    plt.subplot(1, num_images + 1, int(idx/stepsize) + 1)
+    plt.axis('off')
     
-#     _, _, img = ddpm(emb, t)
-#     # print("img: ", img)
-#     img = sd_vae.decode(img)
-#     show_tensor_image(img)
+    _, _, img = ddpm(emb, t)
+    # print("img: ", img)
+    img = sd_vae.decode(img)
+    show_tensor_image(img)
 # plt.tight_layout()  # Adjust spacing between subplots
-# print("\nVisualization complete - observe how the image becomes increasingly noisy over time")
+print("\nVisualization complete - observe how the image becomes increasingly noisy over time")
 
 #######################################################################
 #                       ** END OF YOUR CODE **
@@ -2653,7 +2655,8 @@ elif model_choice == 1:
 
 # ===== 3. Initialize DDPM and Optimizer =====
 print("Initializing DDPM model and optimizer...")
-lr = 2e-4 * batch_size  # Learning rate scaled by batch size
+lr = 1e-4 * batch_size  # Learning rate scaled by batch size
+T = 1000
 ddpm = DDPM(
     eps_model=simple_unet,
     betas=(1e-4, 0.02),
@@ -2667,7 +2670,7 @@ optim = torch.optim.Adam(ddpm.parameters(), lr=lr)
 
 # ===== 4. Checkpoint Loading (Optional) =====
 lastepoch = 0
-load_checkpoint = True
+load_checkpoint = False
 if os.path.exists(model_path) and load_checkpoint:
     print("Loading existing model checkpoint from:", model_path)
     checkpoint = torch.load(model_path)
@@ -2780,6 +2783,7 @@ for i in range(lastepoch, n_epoch):
                 plt.title(f'Best generated hot dog (confidence: {best_hd_prob:.3f})')
                 display(plt.gcf())
                 plt.close()
+            print(f'Best generated hot dog (confidence: {best_hd_prob:.3f}) at epoch {i}')
         
         # Save checkpoint
         state = {
