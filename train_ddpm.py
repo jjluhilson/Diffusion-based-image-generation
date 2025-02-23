@@ -2023,7 +2023,7 @@ class Block(nn.Module):
         time_emb_dim (int): Dimension of time embedding
         up (bool): If True, uses transposed convolution for upsampling. If False, uses regular convolution for downsampling
     """
-    def __init__(self, in_ch, out_ch, time_emb_dim, up=False):
+    def __init__(self, in_ch, out_ch, time_emb_dim, up=False, bottleneck=False):
         #######################################################################
         #                       ** START OF YOUR CODE **
         #######################################################################
@@ -2038,6 +2038,8 @@ class Block(nn.Module):
         # Batch norm
         # ReLU
         # Transform - maxpool or up-conv. 2x2
+        
+        self.bottleneck = bottleneck
         
         if up:
             self.conv1 = nn.Conv2d(2*in_ch, out_ch, 3, padding=1) # for the concatenated data
@@ -2092,7 +2094,8 @@ class Block(nn.Module):
         h = self.relu2(self.bnorm2(self.conv2(h)))
         # print("conv2out: ", h.shape)
         # Final transformation (up/downsampling)
-        h = self.transform(h)
+        if not self.bottleneck:
+            h = self.transform(h)
         # print("out shape: ", h.shape)
         
         return h
@@ -2116,7 +2119,6 @@ class SinusoidalPositionEmbeddings(nn.Module):
         super().__init__()
         self.dim = dim
         
-    
     def positionalencoding1d(self, d_model, timesteps):
         """
         :param d_model: dimension of the model
@@ -2132,10 +2134,10 @@ class SinusoidalPositionEmbeddings(nn.Module):
             
         # Ensure timesteps is a 1D tensor
         timesteps = timesteps.flatten()
-        pe = torch.zeros(len(timesteps), d_model, device=time_device)
         
         div_term = torch.exp((torch.arange(0, d_model, 2, dtype=torch.float, device=time_device) *
                         -(math.log(10000.0) / d_model)))
+        pe = torch.zeros(len(timesteps), d_model, device=time_device)
         pe[:, 0::2] = torch.sin(timesteps.unsqueeze(1).float() * div_term)
         pe[:, 1::2] = torch.cos(timesteps.unsqueeze(1).float() * div_term)
         return pe
@@ -2200,15 +2202,15 @@ class SimpleUnet(nn.Module):
         self.downs = nn.ModuleList([Block(down_channels[i], down_channels[i+1], time_emb_dim) 
                                    for i in range(len(down_channels)-1)])
         # Bottleneck block
-        # self.bottleneck = Block(down_channels[-1], down_channels[-1], time_emb_dim)
+        self.bottleneck = Block(down_channels[-1], down_channels[-1], time_emb_dim, bottleneck=True)
         # assert down_channels[-1] == up_channels[0]
         # self.bottleneck = nn.Sequential(
         #     nn.Conv2d(down_channels[-1], up_channels[0], 3, padding=1),
-        #     nn.BatchNorm2d(down_channels[0]),
+        #     nn.BatchNorm2d(up_channels[0]),
         #     nn.LeakyReLU(negative_slope=0.1),
             
-        #     nn.ConvTranspose2d(up_channels[0], down_channels[-1], 3, padding=1),
-        #     nn.BatchNorm2d(down_channels[-1]),
+        #     nn.Conv2d(down_channels[-1], up_channels[0], 3, padding=1),
+        #     nn.BatchNorm2d(up_channels[-1]),
         #     nn.LeakyReLU(negative_slope=0.1)
         # )
 
@@ -2261,7 +2263,8 @@ class SimpleUnet(nn.Module):
             # print(x.shape)
             
         # Bottleneck
-        # x = self.bottleneck(x, t)
+        # print(x.shape)
+        x = self.bottleneck(x, t)
         # print(x.shape)
         
         # Upsampling path with skip connections
@@ -2444,9 +2447,9 @@ class DDPM(nn.Module):
             # Predict noise
             eps_pred = self.eps_model(x_i, t_tensor)
 
-            mu_theta = self.oneover_sqrta[t].view(-1, 1, 1, 1) * (x_i -  self.mab_over_sqrtmab[t].view(-1, 1, 1, 1) * eps_pred)
+            mu_theta = self.oneover_sqrta[i].view(-1, 1, 1, 1) * (x_i -  self.mab_over_sqrtmab[i].view(-1, 1, 1, 1) * eps_pred)
             z = torch.randn_like(x_i) if i > 1 else 0  # No noise at last step
-            x_i = mu_theta + self.sqrt_beta_t[t].view(-1, 1, 1, 1) * z
+            x_i = mu_theta + self.sqrt_beta_t[i].view(-1, 1, 1, 1) * z
         #######################################################################
         #                       ** END OF YOUR CODE **
         #######################################################################
@@ -2662,7 +2665,13 @@ ddpm = DDPM(
     betas=(1e-4, 0.02),
     n_T=T
 ).to(device)
+n_epoch = 320  # Train for at least a few hundred epochs (several hours
+
 optim = torch.optim.Adam(ddpm.parameters(), lr=lr)
+
+lr_step_size = 40
+lr_gamma = 0.25
+scheduler = torch.optim.lr_scheduler.StepLR(optim, step_size = lr_step_size, gamma = lr_gamma)
 
 #######################################################################
 #                       ** END OF YOUR CODE **
@@ -2676,6 +2685,7 @@ if os.path.exists(model_path) and load_checkpoint:
     checkpoint = torch.load(model_path)
     ddpm.load_state_dict(checkpoint['model_state_dict'])
     optim.load_state_dict(checkpoint['optimizer_state_dict'])
+    scheduler.load_state_dict(checkpoint['scheduler_state_dict'])
     lastepoch = checkpoint['epoch']
     print("Found last epoch: ", lastepoch)
 
@@ -2692,7 +2702,6 @@ best_hd_image = None
 import ipywidgets as widgets
 from IPython.display import display, clear_output
 
-n_epoch = 100  # Train for at least a few hundred epochs (several hours)
 
 # Progress bar to track training progress across epochs
 progress_bar = widgets.FloatProgress(
@@ -2735,6 +2744,8 @@ for i in range(lastepoch, n_epoch):
         # Backward pass and optimization
         loss.backward()
         
+        torch.nn.utils.clip_grad_norm_(ddpm.parameters(), max_norm=1.0)
+        
         # Update exponential moving average of the loss
         loss_ema = loss.item() if loss_ema is None else 0.9 * loss_ema + 0.1 * loss.item()       
         
@@ -2748,6 +2759,8 @@ for i in range(lastepoch, n_epoch):
     progress_bar.description = f'Training ({i+1}/{n_epoch} epochs):'
     loss_text.value = f'Current loss: {loss_ema:.4f}'
 
+    scheduler.step()
+    
     # ===== 6. Evaluation and Sample Generation =====
     ddpm.eval()
     with torch.no_grad():
@@ -2771,6 +2784,15 @@ for i in range(lastepoch, n_epoch):
         best_hd_prob_idx = torch.argmax(column_55_values)
         best_hd_prob_current = torch.max(column_55_values)
         
+        # Save checkpoint
+        state = {
+            'epoch': i,
+            'model_state_dict': ddpm.state_dict(),
+            'optimizer_state_dict': optim.state_dict(),
+            'scheduler_state_dict': scheduler.state_dict(),
+            'loss': loss.item(),
+        }
+        
         # Update and display best hotdog image
         if best_hd_prob_current > best_hd_prob:
             best_hd_prob = best_hd_prob_current
@@ -2783,15 +2805,10 @@ for i in range(lastepoch, n_epoch):
                 plt.title(f'Best generated hot dog (confidence: {best_hd_prob:.3f})')
                 display(plt.gcf())
                 plt.close()
-            print(f'Best generated hot dog (confidence: {best_hd_prob:.3f}) at epoch {i}')
-        
-        # Save checkpoint
-        state = {
-            'epoch': i,
-            'model_state_dict': ddpm.state_dict(),
-            'optimizer_state_dict': optim.state_dict(),
-            'loss': loss.item(),
-        }
+            print(f'Best generated hot dog (confidence: {best_hd_prob:.3f}) at epoch {i}, image: {best_hd_prob_idx}')
+            save_image(best_hd_image, content_path/f'CW_LDM/ldm_sample_{i}_{best_hd_prob:.3f}.png')
+            torch.save(state, content_path/'CW_LDM/ldm_hotdogs_simple_unet_cls_best.pth')
+            
         torch.save(state, model_path)
 
 # %% [markdown]
