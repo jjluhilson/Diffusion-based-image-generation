@@ -1,2 +1,7 @@
 icl_dl_cw2_utils/
 data/
+cache_path/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.OTTER_LOG

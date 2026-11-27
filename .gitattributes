@@ -1,2 +1,2 @@
 *.pth filter=lfs diff=lfs merge=lfs -text
-cache_path filter=lfs diff=lfs merge=lfs -text
+archive/huggingface_cache/** filter=lfs diff=lfs merge=lfs -text

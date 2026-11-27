@@ -63,8 +63,10 @@ else:
   raise NotImplementedError()
 
 content_path = Path(content_path)
-os.makedirs(content_path/'CW_VAE/', exist_ok=True)
-os.makedirs(content_path/'CW_LDM/', exist_ok=True)
+os.makedirs(content_path/'results/vae/', exist_ok=True)
+os.makedirs(content_path/'checkpoints/vae/', exist_ok=True)
+os.makedirs(content_path/'results/ldm/', exist_ok=True)
+os.makedirs(content_path/'checkpoints/ldm/', exist_ok=True)
 print(content_path)
 
 import torch.nn.functional as F
@@ -135,7 +137,7 @@ loader_test = DataLoader(test_dat, batch_size, shuffle=False)
 # Don't change 
 sample_inputs, _ = next(iter(loader_test))
 fixed_input = sample_inputs[:32, :, :, :]
-save_image(fixed_input, content_path/'CW_VAE/image_original.png')
+save_image(fixed_input, content_path/'results/vae/image_original.png')
 
 # *CODE FOR PART 1.1a IN THIS CELL*
 
@@ -328,7 +330,7 @@ def loss_function_VAE(recon_x, x, mu, logvar, beta):
         ####################################################################### 
 
 model = VAE(1, latent_dim).to(device)
-model_path = f"./VAE_model_{latent_dim}.pth"
+model_path = content_path / f"checkpoints/vae/VAE_model_{latent_dim}.pth"
 
  #optional -- do this if you want to continue training on a previous training run
 load_checkpoint = False
@@ -418,4 +420,4 @@ for epoch in range(num_epochs):
         if epoch == num_epochs - 1:
             with torch.no_grad():
                 torch.jit.save(torch.jit.trace(model, (data), check_trace=False),
-                    'VAE_model_jit.pth')
+                    str(content_path/'checkpoints/vae/VAE_model_jit.pth'))

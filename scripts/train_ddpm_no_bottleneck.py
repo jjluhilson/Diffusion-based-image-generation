@@ -149,8 +149,10 @@ else:
   raise NotImplementedError()
 
 content_path = Path(content_path)
-os.makedirs(content_path/'CW_VAE/', exist_ok=True)
-os.makedirs(content_path/'CW_LDM/', exist_ok=True)
+os.makedirs(content_path/'results/vae/', exist_ok=True)
+os.makedirs(content_path/'checkpoints/vae/', exist_ok=True)
+os.makedirs(content_path/'results/ldm/', exist_ok=True)
+os.makedirs(content_path/'checkpoints/ldm/', exist_ok=True)
 print(content_path)
 
 # %%
@@ -281,7 +283,7 @@ print(f'Using {device}')
 # # Don't change 
 # sample_inputs, _ = next(iter(loader_test))
 # fixed_input = sample_inputs[:32, :, :, :]
-# save_image(fixed_input, content_path/'CW_VAE/image_original.png')
+# save_image(fixed_input, content_path/'results/vae/image_original.png')
 
 
 
@@ -515,7 +517,7 @@ print(f'Using {device}')
 #         ####################################################################### 
 
 # model = VAE(1, latent_dim).to(device)
-# model_path = f"./VAE_model_{latent_dim}.pth"
+# model_path = content_path / f"checkpoints/vae/VAE_model_{latent_dim}.pth"
 
 #  #optional -- do this if you want to continue training on a previous training run
 # load_checkpoint = False
@@ -606,7 +608,7 @@ print(f'Using {device}')
 #         if epoch == num_epochs - 1:
 #             with torch.no_grad():
 #                 torch.jit.save(torch.jit.trace(model, (data), check_trace=False),
-#                     'VAE_model_jit.pth')
+#                     str(content_path/'checkpoints/vae/VAE_model_jit.pth'))
 
 # # %% [markdown]
 # # <!-- END QUESTION -->
@@ -629,7 +631,7 @@ print(f'Using {device}')
 
 # # %%
 # model = VAE(1, latent_dim).to(device)  # Replace MyModelClass with your model class
-# model.load_state_dict(torch.load('VAE_model_32.pth'))
+# model.load_state_dict(torch.load(content_path/'checkpoints/vae/VAE_model_32.pth'))
 
 # # %%
 # # Any code for your explanation here
@@ -1035,7 +1037,7 @@ print(f'Using {device}')
 # # Takes first 32 images from test set
 # sample_inputs_, _ = next(iter(hotdogdata_loader_test))
 # fixed_input_ = sample_inputs_[:32, :, :, :]
-# save_image(fixed_input_, content_path/'CW_VAE/image_original_hd.png')
+# save_image(fixed_input_, content_path/'results/vae/image_original_hd.png')
 
 # # %% [markdown]
 # #  #### Part 1.4a - Train the VAE (4 points)
@@ -1078,7 +1080,7 @@ print(f'Using {device}')
 #         ####################################################################### 
 
 # model = VAE(3, latent_dim).to(device)
-# model_path = f"./VAE_hd_model_{latent_dim}.pth"
+# model_path = content_path / f"checkpoints/vae/VAE_hd_model_{latent_dim}.pth"
 
 #  #optional -- do this if you want to continue training on a previous training run
 # load_checkpoint = False
@@ -1164,7 +1166,7 @@ print(f'Using {device}')
 #         if epoch == num_epochs - 1:
 #             with torch.no_grad():
 #                 torch.jit.save(torch.jit.trace(model, (data), check_trace=False),
-#                     'VAE_hd_model_jit.pth')
+#                     str(content_path/'checkpoints/vae/VAE_hd_model_jit.pth'))
 
 
 # # %% [markdown]
@@ -2023,7 +2025,7 @@ class Block(nn.Module):
         time_emb_dim (int): Dimension of time embedding
         up (bool): If True, uses transposed convolution for upsampling. If False, uses regular convolution for downsampling
     """
-    def __init__(self, in_ch, out_ch, time_emb_dim, up=False, bottleneck=False):
+    def __init__(self, in_ch, out_ch, time_emb_dim, up=False):
         #######################################################################
         #                       ** START OF YOUR CODE **
         #######################################################################
@@ -2038,8 +2040,6 @@ class Block(nn.Module):
         # Batch norm
         # ReLU
         # Transform - maxpool or up-conv. 2x2
-        
-        self.bottleneck = bottleneck
         
         if up:
             self.conv1 = nn.Conv2d(2*in_ch, out_ch, 3, padding=1) # for the concatenated data
@@ -2094,8 +2094,7 @@ class Block(nn.Module):
         h = self.relu2(self.bnorm2(self.conv2(h)))
         # print("conv2out: ", h.shape)
         # Final transformation (up/downsampling)
-        if not self.bottleneck:
-            h = self.transform(h)
+        h = self.transform(h)
         # print("out shape: ", h.shape)
         
         return h
@@ -2119,6 +2118,7 @@ class SinusoidalPositionEmbeddings(nn.Module):
         super().__init__()
         self.dim = dim
         
+    
     def positionalencoding1d(self, d_model, timesteps):
         """
         :param d_model: dimension of the model
@@ -2134,10 +2134,10 @@ class SinusoidalPositionEmbeddings(nn.Module):
             
         # Ensure timesteps is a 1D tensor
         timesteps = timesteps.flatten()
+        pe = torch.zeros(len(timesteps), d_model, device=time_device)
         
         div_term = torch.exp((torch.arange(0, d_model, 2, dtype=torch.float, device=time_device) *
                         -(math.log(10000.0) / d_model)))
-        pe = torch.zeros(len(timesteps), d_model, device=time_device)
         pe[:, 0::2] = torch.sin(timesteps.unsqueeze(1).float() * div_term)
         pe[:, 1::2] = torch.cos(timesteps.unsqueeze(1).float() * div_term)
         return pe
@@ -2202,15 +2202,15 @@ class SimpleUnet(nn.Module):
         self.downs = nn.ModuleList([Block(down_channels[i], down_channels[i+1], time_emb_dim) 
                                    for i in range(len(down_channels)-1)])
         # Bottleneck block
-        self.bottleneck = Block(down_channels[-1], down_channels[-1], time_emb_dim, bottleneck=True)
+        # self.bottleneck = Block(down_channels[-1], down_channels[-1], time_emb_dim)
         # assert down_channels[-1] == up_channels[0]
         # self.bottleneck = nn.Sequential(
         #     nn.Conv2d(down_channels[-1], up_channels[0], 3, padding=1),
-        #     nn.BatchNorm2d(up_channels[0]),
+        #     nn.BatchNorm2d(down_channels[0]),
         #     nn.LeakyReLU(negative_slope=0.1),
             
-        #     nn.Conv2d(down_channels[-1], up_channels[0], 3, padding=1),
-        #     nn.BatchNorm2d(up_channels[-1]),
+        #     nn.ConvTranspose2d(up_channels[0], down_channels[-1], 3, padding=1),
+        #     nn.BatchNorm2d(down_channels[-1]),
         #     nn.LeakyReLU(negative_slope=0.1)
         # )
 
@@ -2263,8 +2263,7 @@ class SimpleUnet(nn.Module):
             # print(x.shape)
             
         # Bottleneck
-        # print(x.shape)
-        x = self.bottleneck(x, t)
+        # x = self.bottleneck(x, t)
         # print(x.shape)
         
         # Upsampling path with skip connections
@@ -2562,7 +2561,7 @@ print("\nVisualization complete - observe how the image becomes increasingly noi
 
 # %%
 from icl_dl_cw2_utils.utils.food_resnet import HotDogClassifier
-hotdogclassifier = HotDogClassifier(checkpoint_path=content_path/'hotdogdetect_checkpoint.pth')
+hotdogclassifier = HotDogClassifier(checkpoint_path=content_path/'checkpoints/classifier/hotdogdetect_checkpoint.pth')
 
 # %% [markdown]
 # ## Part 2.3 - Training the Latent Diffusion Model (15 points)
@@ -2648,13 +2647,13 @@ if model_choice == 0:
     eps_model = ...
     rn_rn_model = eps_model.to(device)
     print("SimpleEpsModel total trainable parameters:", sum(p.numel() for p in eps_model.parameters()))
-    model_path = content_path/'CW_LDM/ldm_hotdogs_dummyeps.pth'
+    model_path = content_path/'checkpoints/ldm/ldm_hotdogs_dummyeps.pth'
 elif model_choice == 1:
     # SimpleUnet: Better final quality but slower convergence (~30 epochs)
     simple_unet = SimpleUnet(in_channels=latent_shape[1])
     rn_rn_model = simple_unet.to(device)
     print("SimpleUnet total trainable parameters:", sum(p.numel() for p in simple_unet.parameters()))
-    model_path = content_path/'CW_LDM/ldm_hotdogs_simple_unet_cls.pth'
+    model_path = content_path/'checkpoints/ldm/ldm_hotdogs_simple_unet_cls.pth'
 
 # ===== 3. Initialize DDPM and Optimizer =====
 print("Initializing DDPM model and optimizer...")
@@ -2665,13 +2664,7 @@ ddpm = DDPM(
     betas=(1e-4, 0.02),
     n_T=T
 ).to(device)
-n_epoch = 320  # Train for at least a few hundred epochs (several hours
-
 optim = torch.optim.Adam(ddpm.parameters(), lr=lr)
-
-lr_step_size = 40
-lr_gamma = 0.25
-scheduler = torch.optim.lr_scheduler.StepLR(optim, step_size = lr_step_size, gamma = lr_gamma)
 
 #######################################################################
 #                       ** END OF YOUR CODE **
@@ -2685,7 +2678,6 @@ if os.path.exists(model_path) and load_checkpoint:
     checkpoint = torch.load(model_path)
     ddpm.load_state_dict(checkpoint['model_state_dict'])
     optim.load_state_dict(checkpoint['optimizer_state_dict'])
-    scheduler.load_state_dict(checkpoint['scheduler_state_dict'])
     lastepoch = checkpoint['epoch']
     print("Found last epoch: ", lastepoch)
 
@@ -2702,6 +2694,7 @@ best_hd_image = None
 import ipywidgets as widgets
 from IPython.display import display, clear_output
 
+n_epoch = 150  # Train for at least a few hundred epochs (several hours)
 
 # Progress bar to track training progress across epochs
 progress_bar = widgets.FloatProgress(
@@ -2744,8 +2737,6 @@ for i in range(lastepoch, n_epoch):
         # Backward pass and optimization
         loss.backward()
         
-        torch.nn.utils.clip_grad_norm_(ddpm.parameters(), max_norm=1.0)
-        
         # Update exponential moving average of the loss
         loss_ema = loss.item() if loss_ema is None else 0.9 * loss_ema + 0.1 * loss.item()       
         
@@ -2759,8 +2750,6 @@ for i in range(lastepoch, n_epoch):
     progress_bar.description = f'Training ({i+1}/{n_epoch} epochs):'
     loss_text.value = f'Current loss: {loss_ema:.4f}'
 
-    scheduler.step()
-    
     # ===== 6. Evaluation and Sample Generation =====
     ddpm.eval()
     with torch.no_grad():
@@ -2770,9 +2759,9 @@ for i in range(lastepoch, n_epoch):
         
         # Save generated and input samples
         grid = make_grid(xh, nrow=4)
-        save_image(grid, content_path/f'CW_LDM/ldm_sample_{i}.png')
+        save_image(grid, content_path/f'results/ldm/ldm_sample_{i}.png')
         grid1 = make_grid(x, nrow=4)
-        save_image(grid1, content_path/f'CW_LDM/input_sample_{i}.png')
+        save_image(grid1, content_path/f'results/ldm/input_sample_{i}.png')
         
         # Evaluate with hotdog classifier
         predictions, probabilities, top5_accuracy = hotdogclassifier.predict(xh.detach())
@@ -2783,15 +2772,6 @@ for i in range(lastepoch, n_epoch):
         column_55_values = probabilities[:, 55]
         best_hd_prob_idx = torch.argmax(column_55_values)
         best_hd_prob_current = torch.max(column_55_values)
-        
-        # Save checkpoint
-        state = {
-            'epoch': i,
-            'model_state_dict': ddpm.state_dict(),
-            'optimizer_state_dict': optim.state_dict(),
-            'scheduler_state_dict': scheduler.state_dict(),
-            'loss': loss.item(),
-        }
         
         # Update and display best hotdog image
         if best_hd_prob_current > best_hd_prob:
@@ -2805,10 +2785,15 @@ for i in range(lastepoch, n_epoch):
                 plt.title(f'Best generated hot dog (confidence: {best_hd_prob:.3f})')
                 display(plt.gcf())
                 plt.close()
-            print(f'Best generated hot dog (confidence: {best_hd_prob:.3f}) at epoch {i}, image: {best_hd_prob_idx}')
-            save_image(best_hd_image, content_path/f'CW_LDM/ldm_sample_{i}_{best_hd_prob:.3f}.png')
-            torch.save(state, content_path/'CW_LDM/ldm_hotdogs_simple_unet_cls_best.pth')
-            
+            print(f'Best generated hot dog (confidence: {best_hd_prob:.3f}) at epoch {i}')
+        
+        # Save checkpoint
+        state = {
+            'epoch': i,
+            'model_state_dict': ddpm.state_dict(),
+            'optimizer_state_dict': optim.state_dict(),
+            'loss': loss.item(),
+        }
         torch.save(state, model_path)
 
 # %% [markdown]

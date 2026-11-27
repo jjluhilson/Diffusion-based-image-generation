@@ -157,8 +157,10 @@ else:
   raise NotImplementedError()
 
 content_path = Path(content_path)
-os.makedirs(content_path/'CW_VAE/', exist_ok=True)
-os.makedirs(content_path/'CW_LDM/', exist_ok=True)
+os.makedirs(content_path/'results/vae/', exist_ok=True)
+os.makedirs(content_path/'checkpoints/vae/', exist_ok=True)
+os.makedirs(content_path/'results/ldm/', exist_ok=True)
+os.makedirs(content_path/'checkpoints/ldm/', exist_ok=True)
 print(content_path)
 
 # %%
@@ -289,7 +291,7 @@ print(f'Using {device}')
 # # Don't change 
 # sample_inputs, _ = next(iter(loader_test))
 # fixed_input = sample_inputs[:32, :, :, :]
-# save_image(fixed_input, content_path/'CW_VAE/image_original.png')
+# save_image(fixed_input, content_path/'results/vae/image_original.png')
 
 
 
@@ -523,7 +525,7 @@ print(f'Using {device}')
 #         ####################################################################### 
 
 # model = VAE(1, latent_dim).to(device)
-# model_path = f"./VAE_model_{latent_dim}.pth"
+# model_path = content_path / f"checkpoints/vae/VAE_model_{latent_dim}.pth"
 
 #  #optional -- do this if you want to continue training on a previous training run
 # load_checkpoint = False
@@ -614,7 +616,7 @@ print(f'Using {device}')
 #         if epoch == num_epochs - 1:
 #             with torch.no_grad():
 #                 torch.jit.save(torch.jit.trace(model, (data), check_trace=False),
-#                     'VAE_model_jit.pth')
+#                     str(content_path/'checkpoints/vae/VAE_model_jit.pth'))
 
 # # %% [markdown]
 # # <!-- END QUESTION -->
@@ -637,7 +639,7 @@ print(f'Using {device}')
 
 # # %%
 # model = VAE(1, latent_dim).to(device)  # Replace MyModelClass with your model class
-# model.load_state_dict(torch.load('VAE_model_32.pth'))
+# model.load_state_dict(torch.load(content_path/'checkpoints/vae/VAE_model_32.pth'))
 
 # # %%
 # # Any code for your explanation here
@@ -1043,7 +1045,7 @@ print(f'Using {device}')
 # # Takes first 32 images from test set
 # sample_inputs_, _ = next(iter(hotdogdata_loader_test))
 # fixed_input_ = sample_inputs_[:32, :, :, :]
-# save_image(fixed_input_, content_path/'CW_VAE/image_original_hd.png')
+# save_image(fixed_input_, content_path/'results/vae/image_original_hd.png')
 
 # # %% [markdown]
 # #  #### Part 1.4a - Train the VAE (4 points)
@@ -1086,7 +1088,7 @@ print(f'Using {device}')
 #         ####################################################################### 
 
 # model = VAE(3, latent_dim).to(device)
-# model_path = f"./VAE_hd_model_{latent_dim}.pth"
+# model_path = content_path / f"checkpoints/vae/VAE_hd_model_{latent_dim}.pth"
 
 #  #optional -- do this if you want to continue training on a previous training run
 # load_checkpoint = False
@@ -1172,7 +1174,7 @@ print(f'Using {device}')
 #         if epoch == num_epochs - 1:
 #             with torch.no_grad():
 #                 torch.jit.save(torch.jit.trace(model, (data), check_trace=False),
-#                     'VAE_hd_model_jit.pth')
+#                     str(content_path/'checkpoints/vae/VAE_hd_model_jit.pth'))
 
 
 # # %% [markdown]
@@ -2567,7 +2569,7 @@ class DDPM(nn.Module):
 
 # %%
 from icl_dl_cw2_utils.utils.food_resnet import HotDogClassifier
-hotdogclassifier = HotDogClassifier(checkpoint_path=content_path/'hotdogdetect_checkpoint.pth')
+hotdogclassifier = HotDogClassifier(checkpoint_path=content_path/'checkpoints/classifier/hotdogdetect_checkpoint.pth')
 
 # %% [markdown]
 # ## Part 2.3 - Training the Latent Diffusion Model (15 points)
@@ -2653,13 +2655,13 @@ if model_choice == 0:
     eps_model = ...
     rn_rn_model = eps_model.to(device)
     print("SimpleEpsModel total trainable parameters:", sum(p.numel() for p in eps_model.parameters()))
-    model_path = content_path/'CW_LDM/ldm_hotdogs_dummyeps.pth'
+    model_path = content_path/'checkpoints/ldm/ldm_hotdogs_dummyeps.pth'
 elif model_choice == 1:
     # SimpleUnet: Better final quality but slower convergence (~30 epochs)
     simple_unet = SimpleUnet(in_channels=latent_shape[1])
     rn_rn_model = simple_unet.to(device)
     print("SimpleUnet total trainable parameters:", sum(p.numel() for p in simple_unet.parameters()))
-    model_path = content_path/'CW_LDM/ldm_hotdogs_simple_unet_cls.pth'
+    model_path = content_path/'checkpoints/ldm/ldm_hotdogs_simple_unet_cls.pth'
 
 # ===== 3. Initialize DDPM and Optimizer =====
 print("Initializing DDPM model and optimizer...")
@@ -2765,9 +2767,9 @@ for i in range(lastepoch, n_epoch):
         
         # Save generated and input samples
         grid = make_grid(xh, nrow=4)
-        save_image(grid, content_path/f'CW_LDM/ldm_sample_{i}.png')
+        save_image(grid, content_path/f'results/ldm/ldm_sample_{i}.png')
         grid1 = make_grid(x, nrow=4)
-        save_image(grid1, content_path/f'CW_LDM/input_sample_{i}.png')
+        save_image(grid1, content_path/f'results/ldm/input_sample_{i}.png')
         
         # Evaluate with hotdog classifier
         predictions, probabilities, top5_accuracy = hotdogclassifier.predict(xh.detach())
