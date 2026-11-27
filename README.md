@@ -31,9 +31,28 @@ The latent diffusion pipeline combines a pretrained image representation with a 
 
 The best-performing U-Net uses channel widths `128 → 256 → 512` on the downsampling path and `512 → 256 → 128` on the upsampling path, with concatenated skip connections. Each block combines convolutions, batch normalisation, LeakyReLU activations, and a projected timestep embedding. Timestep conditioning uses 256-dimensional sinusoidal embeddings. Downsampling uses strided convolutions; upsampling uses transposed convolutions.
 
-**The best architecture omits both the construction and the forward-pass call of the additional bottleneck block.** Its implementation is preserved in [scripts/train_ddpm_no_bottleneck.py](scripts/train_ddpm_no_bottleneck.py), originally named `train_ddpm got 0_609.py`. That script preserves the architecture from an earlier experiment; its training settings should not be treated as an exact record of the 86.9% run.
+**The best architecture omits both the construction and the forward-pass call of the additional bottleneck block.** Its implementation is preserved in [scripts/train_ddpm_no_bottleneck.py](scripts/train_ddpm_no_bottleneck.py), originally named `train_ddpm got 0_609.py`. Inspection of the downloaded best checkpoint confirms this architecture: its state dictionary contains 10,123,652 learned parameters and no bottleneck weights. The script now includes the optimizer and scheduler settings stored in that checkpoint.
 
-The notebook's current `SimpleUnet` definition and [scripts/train_ddpm.py](scripts/train_ddpm.py) include the later bottleneck variant. The notebook retains the saved output from the earlier run, so its current model definition and best-result output describe different experiment states. The exact launch script and complete configuration behind the best checkpoint were not recorded together.
+The notebook's current `SimpleUnet` definition and [scripts/train_ddpm.py](scripts/train_ddpm.py) include the later bottleneck variant. The notebook retains the saved output from the earlier run, so its current model definition and best-result output describe different experiment states. The downloaded bottleneck checkpoints contain 16,025,988 parameters, confirming that they belong to a different architecture.
+
+### Verified best-checkpoint metadata
+
+All 85 state-dictionary tensor names and shapes match the no-bottleneck model and its diffusion buffers. The optimizer's parameter order and moment shapes also match. The downloaded `best-model-0_869.pth` records:
+
+| Setting | Saved value |
+| --- | --- |
+| Epoch index | `71` (72 completed epochs) |
+| Optimizer | Adam, betas `(0.9, 0.999)`, no weight decay |
+| Initial learning rate | `0.0032` (`1e-4 × 32`) |
+| Learning rate at save | `0.0008` |
+| Scheduler | StepLR, step size `40`, gamma `0.25` |
+| Scheduler epoch count | `72` |
+| Optimizer updates | `20,304` for every trained parameter |
+| Diffusion schedule | 1,000 timesteps, beta endpoints `0.0001` and `0.02` |
+
+The epoch, scheduler, and optimizer counters agree: `72 × 282 = 20,304` updates, consistent with the recorded 9,000-image training set and batch size 32. Its internal archive name is `ldm_hotdogs_simple_unet_cls_best`, confirming that the best-checkpoint file was renamed after saving. The bottleneck best checkpoint also records epoch 71; its final checkpoint records epoch 319.
+
+The checkpoint does not identify the original launch script, planned total epochs, or gradient-clipping setting. The updated no-bottleneck script uses the notebook's 250-epoch target and gradient clipping at norm 1.0. The **86.9% confidence remains the result recorded in the notebook**; the historical checkpoint does not store the classifier score, and this inspection does not rerun image generation or classifier evaluation.
 
 ### Diffusion and generated samples
 
@@ -110,7 +129,7 @@ All figures in `results/figures/` were extracted directly from the notebook's sa
     └── otter.log                   # Original coursework grading log
 ```
 
-The original notebook outputs, model implementations, checkpoints, images, and logs are retained. Existing code has only received path updates for this layout.
+The original notebook outputs, model architectures, checkpoints, images, and logs are retained. Existing code received path updates for this layout; the no-bottleneck training script also received the checkpoint-confirmed scheduler configuration and corrected checkpoint handling described below.
 
 ## Exploring the coursework
 
@@ -121,10 +140,12 @@ To revisit training:
 1. Use a Python environment with PyTorch, torchvision, NumPy, Matplotlib, Jupyter, ipywidgets, tqdm, Hugging Face Hub, and Diffusers. The notebook's setup cell lists its additional coursework dependencies. The preserved latent-diffusion implementation expects a CUDA GPU.
 2. Obtain the [coursework utilities](https://github.com/bkainz/icl_dl_cw2_utils), which supply the dataset loader and classifier interface, in the repository root as `icl_dl_cw2_utils/`. Training data is downloaded through the coursework loader.
 3. Retrieve the checkpoint files with Git LFS. A checkout containing small text pointers still needs the underlying LFS objects. Once Git LFS is installed, run `git lfs pull --include="checkpoints/**"`.
-4. Configure the notebook or script's setup block for your machine: set `WORKING_ENV` appropriately and point `content_path` at this repository root and `data_path` at your local data directory. Run from the repository root; for example, `python -m scripts.train_ddpm` or `python -m scripts.vae_train_mnist`. The scripts retain the original coursework environment setup.
-5. For the best-result architecture, use the preserved no-bottleneck implementation, or omit both `self.bottleneck = Block(...)` and `x = self.bottleneck(x, t)` in the notebook. The best checkpoint is `checkpoints/ldm/best-model-0_869.pth`.
+4. Configure the notebook or script's setup block for your machine: set `WORKING_ENV` appropriately and point `content_path` at this repository root and `data_path` at your local data directory. Run from the repository root; for example, `python -m scripts.train_ddpm_no_bottleneck` or `python -m scripts.vae_train_mnist`. The scripts retain the original coursework environment setup.
+5. For the best-result architecture, use the no-bottleneck implementation, or omit both `self.bottleneck = Block(...)` and `x = self.bottleneck(x, t)` in the notebook. To continue from `checkpoints/ldm/best-model-0_869.pth`, set `load_checkpoint = True` in the no-bottleneck script. It restores the model, optimizer, and scheduler and starts at epoch index 72. Change `checkpoint_path` to resume a subsequent run instead.
 
-The notebook retains its original execution history and experimental code, including a best-checkpoint save before the current iteration's `state` dictionary is constructed. Checkpoint epoch and scheduler metadata therefore require care when resuming training. This presentation update does not retrain or claim to reproduce the recorded scores.
+The no-bottleneck script writes new checkpoints to `checkpoints/ldm/ldm_hotdogs_no_bottleneck.pth` and `checkpoints/ldm/ldm_hotdogs_no_bottleneck_best.pth`, and new images to `results/ldm/no_bottleneck/`. It saves the current model, optimizer, scheduler, and best confidence together, leaving the original experiment files intact. The historical best checkpoint has no confidence field, so resuming it starts confidence tracking afresh.
+
+The notebook retains its original execution history and experimental code, including a best-checkpoint save before the current iteration's `state` dictionary is constructed. The updated script constructs that state before saving either checkpoint. The downloaded best checkpoint's epoch and counters are internally consistent; the historical notebook ordering does not establish that this particular checkpoint has stale metadata. No training or numerical reproduction of the recorded scores was performed for this update.
 
 ## Acknowledgements
 

@@ -1,3 +1,11 @@
+"""Train the no-bottleneck U-Net used by best-model-0_869.pth.
+
+The downloaded checkpoint confirms 10,123,652 parameters, epoch 71, Adam with
+initial lr=0.0032, and StepLR(step_size=40, gamma=0.25). The 250-epoch target
+and gradient clipping follow the notebook; neither is recorded in the checkpoint.
+Set load_checkpoint=True below to resume from the downloaded best checkpoint.
+"""
+
 # %% [markdown]
 # <h1> Coursework 2: Generative Models </h1>
 # 
@@ -2653,7 +2661,12 @@ elif model_choice == 1:
     simple_unet = SimpleUnet(in_channels=latent_shape[1])
     rn_rn_model = simple_unet.to(device)
     print("SimpleUnet total trainable parameters:", sum(p.numel() for p in simple_unet.parameters()))
-    model_path = content_path/'checkpoints/ldm/ldm_hotdogs_simple_unet_cls.pth'
+    model_path = content_path/'checkpoints/ldm/ldm_hotdogs_no_bottleneck.pth'
+
+# Keep new checkpoints and samples separate from the original experiment files.
+best_model_path = content_path/'checkpoints/ldm/ldm_hotdogs_no_bottleneck_best.pth'
+sample_path = content_path/'results/ldm/no_bottleneck'
+sample_path.mkdir(parents=True, exist_ok=True)
 
 # ===== 3. Initialize DDPM and Optimizer =====
 print("Initializing DDPM model and optimizer...")
@@ -2665,6 +2678,10 @@ ddpm = DDPM(
     n_T=T
 ).to(device)
 optim = torch.optim.Adam(ddpm.parameters(), lr=lr)
+lr_step_size = 40
+lr_gamma = 0.25
+scheduler = torch.optim.lr_scheduler.StepLR(optim, step_size=lr_step_size, gamma=lr_gamma)
+n_epoch = 250  # Planned total from the notebook; the best checkpoint completed 72 epochs.
 
 #######################################################################
 #                       ** END OF YOUR CODE **
@@ -2673,13 +2690,15 @@ optim = torch.optim.Adam(ddpm.parameters(), lr=lr)
 # ===== 4. Checkpoint Loading (Optional) =====
 lastepoch = 0
 load_checkpoint = False
-if os.path.exists(model_path) and load_checkpoint:
-    print("Loading existing model checkpoint from:", model_path)
-    checkpoint = torch.load(model_path)
+checkpoint_path = content_path/'checkpoints/ldm/best-model-0_869.pth'
+if load_checkpoint:
+    print("Loading existing model checkpoint from:", checkpoint_path)
+    checkpoint = torch.load(checkpoint_path, map_location=device, weights_only=True)
     ddpm.load_state_dict(checkpoint['model_state_dict'])
     optim.load_state_dict(checkpoint['optimizer_state_dict'])
-    lastepoch = checkpoint['epoch']
-    print("Found last epoch: ", lastepoch)
+    scheduler.load_state_dict(checkpoint['scheduler_state_dict'])
+    lastepoch = checkpoint['epoch'] + 1
+    print("Resuming at epoch:", lastepoch)
 
 ddpm.to(device)
 
@@ -2687,14 +2706,12 @@ ddpm.to(device)
 # Initialize tracking variables
 example = None
 input_sample = None
-best_hd_prob = 0
+best_hd_prob = float(checkpoint.get('best_hd_prob', 0.0)) if load_checkpoint else 0.0
 best_hd_image = None
 
 # Initialize widgets
 import ipywidgets as widgets
 from IPython.display import display, clear_output
-
-n_epoch = 150  # Train for at least a few hundred epochs (several hours)
 
 # Progress bar to track training progress across epochs
 progress_bar = widgets.FloatProgress(
@@ -2736,6 +2753,7 @@ for i in range(lastepoch, n_epoch):
         
         # Backward pass and optimization
         loss.backward()
+        torch.nn.utils.clip_grad_norm_(ddpm.parameters(), max_norm=1.0)
         
         # Update exponential moving average of the loss
         loss_ema = loss.item() if loss_ema is None else 0.9 * loss_ema + 0.1 * loss.item()       
@@ -2750,6 +2768,8 @@ for i in range(lastepoch, n_epoch):
     progress_bar.description = f'Training ({i+1}/{n_epoch} epochs):'
     loss_text.value = f'Current loss: {loss_ema:.4f}'
 
+    scheduler.step()
+
     # ===== 6. Evaluation and Sample Generation =====
     ddpm.eval()
     with torch.no_grad():
@@ -2759,9 +2779,9 @@ for i in range(lastepoch, n_epoch):
         
         # Save generated and input samples
         grid = make_grid(xh, nrow=4)
-        save_image(grid, content_path/f'results/ldm/ldm_sample_{i}.png')
+        save_image(grid, sample_path/f'ldm_sample_{i}.png')
         grid1 = make_grid(x, nrow=4)
-        save_image(grid1, content_path/f'results/ldm/input_sample_{i}.png')
+        save_image(grid1, sample_path/f'input_sample_{i}.png')
         
         # Evaluate with hotdog classifier
         predictions, probabilities, top5_accuracy = hotdogclassifier.predict(xh.detach())
@@ -2772,10 +2792,20 @@ for i in range(lastepoch, n_epoch):
         column_55_values = probabilities[:, 55]
         best_hd_prob_idx = torch.argmax(column_55_values)
         best_hd_prob_current = torch.max(column_55_values)
+
+        # Construct the current state before saving either checkpoint.
+        state = {
+            'epoch': i,
+            'model_state_dict': ddpm.state_dict(),
+            'optimizer_state_dict': optim.state_dict(),
+            'scheduler_state_dict': scheduler.state_dict(),
+            'loss': loss.item(),
+            'best_hd_prob': max(float(best_hd_prob), best_hd_prob_current.item()),
+        }
         
         # Update and display best hotdog image
         if best_hd_prob_current > best_hd_prob:
-            best_hd_prob = best_hd_prob_current
+            best_hd_prob = best_hd_prob_current.item()
             best_hd_image = xh[best_hd_prob_idx,:,:,:]
             
             with image_output:
@@ -2786,14 +2816,9 @@ for i in range(lastepoch, n_epoch):
                 display(plt.gcf())
                 plt.close()
             print(f'Best generated hot dog (confidence: {best_hd_prob:.3f}) at epoch {i}')
+            save_image(best_hd_image, sample_path/f'best_{i}_{best_hd_prob:.3f}.png')
+            torch.save(state, best_model_path)
         
-        # Save checkpoint
-        state = {
-            'epoch': i,
-            'model_state_dict': ddpm.state_dict(),
-            'optimizer_state_dict': optim.state_dict(),
-            'loss': loss.item(),
-        }
         torch.save(state, model_path)
 
 # %% [markdown]
