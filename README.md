@@ -116,7 +116,13 @@ The script selects CUDA when available and otherwise uses the CPU. For GPU execu
 
 The first run downloads the decoder from [`stabilityai/sd-vae-ft-mse`](https://huggingface.co/stabilityai/sd-vae-ft-mse/blob/main/diffusion_pytorch_model.safetensors), whose weights match the VAE used by the coursework's Stable Diffusion model. A local Diffusers VAE folder can be supplied with `--vae /path/to/vae`. Use `--help` to view the available options.
 
-Generation has been verified on CPU with Python 3.12 and produces a 112 × 112 RGB image. The seed controls sampling for a given environment; outputs may vary between hardware and software versions.
+Generation has been verified on both CPU and CUDA using Python 3.12, producing 112 × 112 RGB images.
+
+**CPU-generated noise** is [recommended for reproducibility across devices](https://huggingface.co/docs/diffusers/using-diffusers/reusing_seeds). For a given seed, both the initial latent noise and the noise introduced at each denoising step are generated on the CPU before being transferred to the selected device.
+
+**TF32 is disabled on CUDA only in the image reproduction script, [`generate_hotdog.py`](scripts/generate_hotdog.py)**, to help reproduce the example seed in this README consistently on CPU and CUDA. Full float32 precision keeps generated images and classifier confidence scores closely aligned, at the cost of GPU inference speed. This setting is separate from the original coursework training configuration.
+
+Although small numerical differences between CPU and GPU execution may remain, generated images and their classifier confidence scores should be nearly identical, improving reproducibility across devices.
 
 To evaluate the generated image with the notebook's pretrained hot-dog classifier, clone the coursework utilities into the repository root if not already present, then install the additional dependencies and download the classifier checkpoint:
 

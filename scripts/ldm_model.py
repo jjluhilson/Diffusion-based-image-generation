@@ -1,8 +1,9 @@
 """Checkpoint-compatible no-bottleneck U-Net and the coursework DDPM sampler.
 
 The architecture is copied from train_ddpm_no_bottleneck.py, matching the
-notebook U-Net with its bottleneck removed. Sampling is unchanged from the
-notebook; diffusion schedules are restored directly from the saved checkpoint.
+notebook U-Net with its bottleneck removed. Sampling follows the notebook's
+DDPM equations, with CPU-generated noise shared across inference devices.
+Diffusion schedules are restored directly from the saved checkpoint.
 """
 
 import math
@@ -124,8 +125,9 @@ class DDPM(nn.Module):
         self.n_T = state_dict["alpha_t"].numel() - 1
         self.load_state_dict(state_dict, strict=True)
 
-    def sample(self, n_sample: int, size, device, t=0) -> torch.Tensor:
-        x_i = torch.randn(n_sample, *size).to(device)
+    def sample(self, n_sample: int, size, device, t=0, generator=None) -> torch.Tensor:
+        """Draw all noise on CPU, then denoise on the requested device."""
+        x_i = torch.randn(n_sample, *size, device="cpu", generator=generator).to(device)
         for i in range(self.n_T, t, -1):
             t_tensor = torch.tensor([i], device=device).repeat(n_sample)
             t_tensor = t_tensor / self.n_T
@@ -133,6 +135,12 @@ class DDPM(nn.Module):
             mu_theta = self.oneover_sqrta[i].view(-1, 1, 1, 1) * (
                 x_i - self.mab_over_sqrtmab[i].view(-1, 1, 1, 1) * eps_pred
             )
-            z = torch.randn_like(x_i) if i > 1 else 0
+            z = (
+                torch.randn(
+                    x_i.shape, dtype=x_i.dtype, device="cpu", generator=generator
+                ).to(device)
+                if i > 1
+                else 0
+            )
             x_i = mu_theta + self.sqrt_beta_t[i].view(-1, 1, 1, 1) * z
         return x_i
