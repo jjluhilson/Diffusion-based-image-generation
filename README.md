@@ -17,7 +17,7 @@ The best generated hot-dog image achieved **86.9% confidence from a pretrained f
 | :---: | :---: |
 | <img src="results/ldm/best-u-net-0.869.png" width="224" alt="Generated hot-dog image with 86.9% classifier confidence"> | <img src="results/ldm/ldm_sample_71_0.746.png" width="224" alt="Generated hot-dog image with 74.6% classifier confidence"> |
 
-These scores represent the highest hot-dog classification probabilities achieved by individual generated images during training, rather than accuracy across a test set. Although the two images appear almost identical to a human observer, they receive notably different classifier confidence scores. This highlights that higher classifier confidence does not necessarily indicate better perceptual image quality, and that the presence of the bottleneck stage is not inherently detrimental to model performance.
+These scores represent the highest hot-dog classification probabilities assigned to individual generated images during training, rather than accuracy across a test set. The two selected images appear visually almost identical despite their different confidence scores, so the higher score does not demonstrate an improvement in perceptual quality. These results do not establish that removing the bottleneck improves image generation; assessing its contribution would require a controlled comparison across a broader set of generated samples.
 
 ## Methodology
 
