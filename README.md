@@ -2,7 +2,7 @@
 
 This project investigates probabilistic image generation through two complementary approaches: a convolutional variational autoencoder (VAE) trained on MNIST, and an unconditional latent diffusion model trained to generate hot-dog images using a pretrained Stable Diffusion VAE.
 
-Completed as deep learning coursework, the implementation covers probabilistic encoding and decoding, the reparameterisation trick, latent-space analysis, diffusion noise schedules, and U-Net noise prediction. The [coursework notebook](dl_cw2.ipynb) documents the implementation, experiments, and evaluation.
+Completed as deep learning coursework, the implementation covers probabilistic encoding and decoding, the reparameterisation trick, latent-space analysis, diffusion noise schedules, and U-Net noise prediction. The [coursework notebook](dl_cw2.ipynb) documents the implementation, experiments, and evaluation.[^reproducibility]
 
 ## Results
 
@@ -96,6 +96,49 @@ Samples from the bottleneck variant exhibit food-like colours and textures, alon
 - **Architectural capacity.** The architecture without an intermediate bottleneck achieved the highest observed classifier confidence. Repeated runs under matched training conditions would be required to establish whether the architectural change consistently improves performance.
 - **Evaluation limitations.** Classifier confidence provides a signal for recognisable content, while qualitative inspection exposes structural errors and variability. A selected best score alone does not establish overall image fidelity or sample diversity.
 
+## Generate an image
+
+The generation script loads the best trained checkpoint and uses the coursework's original 1,000-step DDPM sampler and VAE decoding procedure. Image generation requires no training dataset; classifier scoring is optional.
+
+From the repository root, using Python 3.12, the following installs the tested CPU environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install diffusers==0.43.0
+git lfs install
+git lfs pull --include="checkpoints/ldm/best-model-0_869.pth"
+python scripts/generate_hotdog.py --seed 0 --output results/ldm/generated_hotdog.png
+```
+
+The script selects CUDA when available and otherwise uses the CPU. For GPU execution, install the appropriate [PyTorch build](https://pytorch.org/get-started/locally/). Use `--device cpu` or `--device cuda` to choose explicitly; CPU generation is slower.
+
+The first run downloads the decoder from [`stabilityai/sd-vae-ft-mse`](https://huggingface.co/stabilityai/sd-vae-ft-mse/blob/main/diffusion_pytorch_model.safetensors), whose weights match the VAE used by the coursework's Stable Diffusion model. A local Diffusers VAE folder can be supplied with `--vae /path/to/vae`. Use `--help` to view the available options.
+
+Generation has been verified on CPU with Python 3.12 and produces a 112 × 112 RGB image. The seed controls sampling for a given environment; outputs may vary between hardware and software versions.
+
+To evaluate the generated image with the notebook's pretrained hot-dog classifier, clone the coursework utilities into the repository root if not already present, then install the additional dependencies and download the classifier checkpoint:
+
+```bash
+git clone https://github.com/bkainz/icl_dl_cw2_utils.git
+python -m pip install einops matplotlib
+git lfs pull --include="checkpoints/classifier/hotdogdetect_checkpoint.pth"
+python scripts/generate_hotdog.py --seed 0 --evaluate
+```
+
+Evaluation calls the notebook's `HotDogClassifier.predict` method with `hotdogdetect_checkpoint.pth` and prints the hot-dog class confidence. The score is computed from the decoded image tensor. Use `--classifier-checkpoint /path/to/checkpoint.pth` to specify another location for the classifier weights.
+
+To evaluate an existing image using the same classifier:
+
+```bash
+python scripts/evaluate_hotdog.py results/ldm/generated_hotdog.png
+```
+
+The evaluator accepts an image path, `--device` and `--classifier-checkpoint`.
+
+The reported coursework scores were computed on the original floating-point image tensors. Saving these images as PNGs rounds their pixel values to 8-bit integers, so evaluating the saved files can produce different classifier confidence scores. For example, the saved image with **86.9% recorded confidence** scores **86.5% on the tested CPU setup**, using the same classifier and checkpoint.
+
 ## Repository structure
 
 ```text
@@ -103,6 +146,9 @@ Samples from the bottleneck variant exhibit food-like colours and textures, alon
 ├── README.md
 ├── dl_cw2.ipynb                    # Coursework implementation, experiments, and results
 ├── scripts/
+│   ├── evaluate_hotdog.py          # Evaluate a specified image with the coursework classifier
+│   ├── generate_hotdog.py          # Generate an image from the best checkpoint
+│   ├── ldm_model.py                # Importable model definitions and coursework sampler
 │   ├── train_ddpm_no_bottleneck.py # Architecture with the best recorded result
 │   ├── train_ddpm.py               # Bottleneck variant
 │   └── vae_train_mnist.py          # MNIST VAE training
@@ -110,8 +156,10 @@ Samples from the bottleneck variant exhibit food-like colours and textures, alon
 └── checkpoints/                   # Saved models stored with Git LFS
 ```
 
-The figures are saved outputs from the coursework experiments. Execution requires the environment described in the notebook, configured local data paths, and the [coursework utilities](https://github.com/bkainz/icl_dl_cw2_utils). The latent diffusion implementation requires a CUDA GPU. Model weights are available through Git LFS using `git lfs pull --include="checkpoints/**"`.
+The figures are saved outputs from the coursework experiments. Training requires the environment described in the notebook, configured local data paths, and the [coursework utilities](https://github.com/bkainz/icl_dl_cw2_utils). The latent diffusion training scripts require a CUDA GPU. All model weights are available through Git LFS using `git lfs pull --include="checkpoints/**"`.
 
 ## Acknowledgements
 
 The course supplied the notebook scaffold, supporting utilities, pretrained VAE wrapper, and evaluation classifier. Implementation contributions comprise the convolutional VAE, DDPM schedules and denoising process, U-Net noise predictor, training experiments, and analysis. The latent diffusion stage uses pretrained VAE weights from `stabilityai/stable-diffusion-2-base`.
+
+[^reproducibility]: The notebook is retained as a representative coursework record and contains local filesystem paths and outputs from multiple experiments; Hugging Face access tokens have been removed. The original environment and sampling random states were not fully recorded, so the historical runs and selected images cannot be reproduced exactly from the notebook alone.
