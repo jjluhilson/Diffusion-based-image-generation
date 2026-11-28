@@ -11,11 +11,11 @@ The best generated hot-dog image achieved **86.9% confidence from a pretrained f
 | Noise predictor | Parameters | Best classifier confidence | Checkpoint |
 | --- | ---: | ---: | --- |
 | U-Net without bottleneck stage | 10,123,652 | **86.9%** | [Weights](checkpoints/ldm/best-model-0_869.pth) |
-| U-Net standard architecture | 16,025,988 | **74.6%** | [Weights](checkpoints/ldm/ldm_hotdogs_simple_unet_cls_best.pth) |
+| U-Net with bottleneck stage | 16,025,988 | **74.6%** | [Weights](checkpoints/ldm/ldm_hotdogs_simple_unet_cls_best.pth) |
 
 | Without bottleneck | With bottleneck |
 | :---: | :---: |
-| <img src="results/ldm/best-u-net-0.869.png" width="224" alt="Generated hot-dog image with 86.9% classifier confidence"> | <img src="results/ldm/ldm_sample_71_0.746.png" width="224" alt="Generated hot-dog image with 74.6% classifier confidence"> |
+| <img src="results/ldm/best_without_bottleneck_confidence_0.869.png" width="224" alt="Generated hot-dog image with 86.9% classifier confidence"> | <img src="results/ldm/best_with_bottleneck_epoch_071_confidence_0.746.png" width="224" alt="Generated hot-dog image with 74.6% classifier confidence"> |
 
 These scores represent the highest hot-dog classification probabilities assigned to individual generated images during training, rather than accuracy across a test set. The two selected images appear visually almost identical despite their different confidence scores, so the higher score does not demonstrate an improvement in perceptual quality. These results do not establish that removing the bottleneck improves image generation; assessing its contribution would require a controlled comparison across a broader set of generated samples.
 
