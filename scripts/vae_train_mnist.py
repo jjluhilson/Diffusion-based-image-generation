@@ -94,12 +94,12 @@ print(f'Using {device}')
 
 
 # Necessary Hyperparameters
-num_epochs = 125
+num_epochs = 50
 learning_rate = 0.0028 #0.03
 batch_size = 128
 latent_dim = 32 # Choose a value for the size of the latent space
 
-num_annealing_epochs = 20
+num_annealing_epochs = 10
 lr_gamma = 0.5
 lr_step_size = 50
 
@@ -130,8 +130,6 @@ fixed_input = sample_inputs[:32, :, :, :]
 save_image(fixed_input, content_path/'results/vae/image_original.png')
 
 
-...
-
 class VAE(nn.Module):
     def __init__(self, channels, latent_dim):
         super(VAE, self).__init__()
@@ -146,7 +144,12 @@ class VAE(nn.Module):
             nn.LeakyReLU(negative_slope=0.1),
             nn.Dropout2d(p=0.2),
 
-            nn.Conv2d(32, 128, kernel_size=4, stride=2, padding=1),
+            nn.Conv2d(32, 64, kernel_size=4, stride=2, padding=1),
+            nn.BatchNorm2d(64),
+            nn.LeakyReLU(negative_slope=0.1),
+            nn.Dropout2d(p=0.2),
+
+            nn.Conv2d(64, 128, kernel_size=3, stride=1, padding=1),
             nn.BatchNorm2d(128),
             nn.LeakyReLU(negative_slope=0.1),
             nn.Dropout2d(p=0.2)
@@ -160,7 +163,12 @@ class VAE(nn.Module):
         self.decoder_fc = nn.Linear(latent_dim, 128 * 7 * 7)
         self.decoder = nn.Sequential(
 
-            nn.ConvTranspose2d(128, 32, kernel_size=4, stride=2, padding=1),
+            nn.ConvTranspose2d(128, 64, kernel_size=3, stride=1, padding=1),
+            nn.BatchNorm2d(64),
+            nn.LeakyReLU(negative_slope=0.1),
+            nn.Dropout2d(p=0.2),
+
+            nn.ConvTranspose2d(64, 32, kernel_size=4, stride=2, padding=1),
             nn.BatchNorm2d(32),
             nn.LeakyReLU(negative_slope=0.1),
             nn.Dropout2d(p=0.2),
@@ -210,10 +218,10 @@ def loss_function_VAE(recon_x, x, mu, logvar, beta):
         NLL = F.binary_cross_entropy(recon_x, x, reduction='sum')
 
 
-        KLD = -0.5 * beta * torch.sum(1 + logvar - mu.pow(2) - logvar.exp())
+        KLD = -0.5 * torch.sum(1 + logvar - mu.pow(2) - logvar.exp())
 
 
-        return NLL + KLD, NLL, KLD
+        return NLL + KLD * beta, NLL, KLD
 
 
 model = VAE(1, latent_dim).to(device)
@@ -235,7 +243,7 @@ for epoch in range(num_epochs):
 
         total_loss, total_NLL_loss, total_KLD_loss = 0, 0, 0
         model.train()
-        beta = min(1.0, epoch / num_annealing_epochs)
+        beta = 5 * min(1.0, epoch / num_annealing_epochs)
         for data, y in loader_train:
             # Move data to the device (e.g., GPU)
             data = data.to(device)
