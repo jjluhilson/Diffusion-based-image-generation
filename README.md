@@ -46,7 +46,11 @@ The loss experiments compare fixed KL weights and an annealed weight, tracking r
 | :---: | :---: |
 | ![MNIST VAE losses with beta equal to one](results/figures/mnist-loss-beta1.png) | ![MNIST VAE losses with beta equal to five](results/figures/mnist-loss-beta5.png) |
 
+The annealed run gradually increases beta from 0 to 5 over the first 10 epochs, then holds it at 5. With `total loss = NLL + beta * KL`, this initially prioritises reconstruction before strengthening regularisation of the latent distribution towards a standard Gaussian.
+
 ![MNIST VAE losses with KL annealing](results/figures/mnist-loss-annealing.png)
+
+The plotted KL in the annealed run is initially unweighted: its large initial value contributes nothing to the total loss while beta is zero, then falls sharply as the KL penalty is introduced.
 
 Latent-space interpolation between two encoded digits:
 
