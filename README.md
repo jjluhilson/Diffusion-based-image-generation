@@ -100,29 +100,27 @@ Samples from the bottleneck variant exhibit food-like colours and textures, alon
 
 The generation script loads the best trained checkpoint and uses the coursework's original 1,000-step DDPM sampler and VAE decoding procedure. Image generation requires no training dataset; classifier scoring is optional.
 
-From the repository root, using Python 3.12, the following installs the tested CPU environment:
+Reproduction uses Python 3.12 and a CUDA-enabled NVIDIA GPU. From the repository root, the following installs the tested [CUDA 12.8 PyTorch build](https://pytorch.org/get-started/previous-versions/):
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
 python -m pip install diffusers==0.43.0
 git lfs install
 git lfs pull --include="checkpoints/ldm/best-model-0_869.pth"
-python scripts/generate_hotdog.py --seed 0 --output results/ldm/generated_hotdog.png
+python scripts/generate_hotdog.py --seed 0 --device cuda --output results/ldm/generated_hotdog.png
 ```
 
-The script selects CUDA when available and otherwise uses the CPU. For GPU execution, install the appropriate [PyTorch build](https://pytorch.org/get-started/locally/). Use `--device cpu` or `--device cuda` to choose explicitly; CPU generation is slower.
+The commands select CUDA explicitly. See the [PyTorch installation guide](https://pytorch.org/get-started/locally/) for other compatible builds.
 
 The first run downloads the decoder from [`stabilityai/sd-vae-ft-mse`](https://huggingface.co/stabilityai/sd-vae-ft-mse/blob/main/diffusion_pytorch_model.safetensors), whose weights match the VAE used by the coursework's Stable Diffusion model. A local Diffusers VAE folder can be supplied with `--vae /path/to/vae`. Use `--help` to view the available options.
 
-Generation has been verified on both CPU and CUDA using Python 3.12, producing 112 × 112 RGB images.
+Generation produces 112 × 112 RGB images.
 
-**CPU-generated noise** is [recommended for reproducibility across devices](https://huggingface.co/docs/diffusers/using-diffusers/reusing_seeds). For a given seed, both the initial latent noise and the noise introduced at each denoising step are generated on the CPU before being transferred to the selected device.
+**Reproduction targets the coursework's CUDA execution environment.** Although verification uses a different GPU from the original coursework, the script retains CUDA execution and the notebook's sampling behaviour: the initial latent is generated on the CPU, and denoising noise is generated directly on the inference device. On CUDA, this noise is generated on the GPU.
 
-**TF32 is disabled on CUDA only in the image reproduction script, [`generate_hotdog.py`](scripts/generate_hotdog.py)**, to help reproduce the example seed in this README consistently on CPU and CUDA. Full float32 precision keeps generated images and classifier confidence scores closely aligned, at the cost of GPU inference speed. This setting is separate from the original coursework training configuration.
-
-Although small numerical differences between CPU and GPU execution may remain, generated images and their classifier confidence scores should be nearly identical, improving reproducibility across devices.
+CUDA inference uses float32 tensors with TF32 enabled for convolutions. CPU execution remains available with `--device cpu`, but uses a different random stream and produces different images for the same seed.
 
 To evaluate the generated image with the notebook's pretrained hot-dog classifier, clone the coursework utilities into the repository root if not already present, then install the additional dependencies and download the classifier checkpoint:
 
@@ -130,7 +128,7 @@ To evaluate the generated image with the notebook's pretrained hot-dog classifie
 git clone https://github.com/bkainz/icl_dl_cw2_utils.git
 python -m pip install einops matplotlib
 git lfs pull --include="checkpoints/classifier/hotdogdetect_checkpoint.pth"
-python scripts/generate_hotdog.py --seed 0 --evaluate
+python scripts/generate_hotdog.py --seed 0 --device cuda --evaluate
 ```
 
 Evaluation calls the notebook's `HotDogClassifier.predict` method with `hotdogdetect_checkpoint.pth` and prints the hot-dog class confidence. The score is computed from the decoded image tensor. Use `--classifier-checkpoint /path/to/checkpoint.pth` to specify another location for the classifier weights.
@@ -138,7 +136,7 @@ Evaluation calls the notebook's `HotDogClassifier.predict` method with `hotdogde
 To evaluate an existing image using the same classifier:
 
 ```bash
-python scripts/evaluate_hotdog.py results/ldm/generated_hotdog.png
+python scripts/evaluate_hotdog.py results/ldm/generated_hotdog.png --device cuda
 ```
 
 The evaluator accepts an image path, `--device` and `--classifier-checkpoint`.

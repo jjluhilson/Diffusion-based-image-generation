@@ -84,18 +84,17 @@ def main():
     )
 
     torch.manual_seed(args.seed)
-    generator = torch.Generator(device="cpu").manual_seed(args.seed)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
-    # Use full float32 precision to limit CPU/CUDA numerical differences.
+    # Match the precision settings used by the original CUDA generation script.
     torch.backends.cuda.matmul.fp32_precision = "ieee"
-    torch.backends.cudnn.conv.fp32_precision = "ieee"
+    torch.backends.cudnn.conv.fp32_precision = "tf32"
     print(
         f"Generating an image on {device} with {ddpm.n_T} denoising steps...",
         flush=True,
     )
     with torch.inference_mode():
-        latent = ddpm.sample(1, (4, 14, 14), device, generator=generator)
+        latent = ddpm.sample(1, (4, 14, 14), device)
         # Decode and rescale exactly as in the notebook's VAE.decode method.
         image = vae.decode(latent / vae.config.scaling_factor, return_dict=False)[0]
         image = ((1 + image) * 0.5).clip(0, 1)
