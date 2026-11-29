@@ -102,15 +102,16 @@ The generation script loads the best trained checkpoint and uses the coursework'
 
 **Seed 1641 is recommended for an example run**, producing a hot-dog image with **84.72% classifier confidence** on the tested CUDA setup. The commands below use this seed.
 
-Reproduction uses Python 3.12 and a CUDA-enabled NVIDIA GPU. From the repository root, the following installs the tested [CUDA 12.8 PyTorch build](https://pytorch.org/get-started/previous-versions/):
+Reproduction uses Python 3.12 and a CUDA-enabled NVIDIA GPU. From the repository root, the following sets up image generation and classifier evaluation, including the tested [CUDA 12.8 PyTorch build](https://pytorch.org/get-started/previous-versions/):
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
-python -m pip install diffusers==0.41.0
+python -m pip install diffusers==0.41.0 einops matplotlib
+git clone https://github.com/bkainz/icl_dl_cw2_utils.git
 git lfs install
-git lfs pull --include="checkpoints/ldm/best-model-0_869.pth"
+git lfs pull --include="checkpoints/ldm/best-model-0_869.pth,checkpoints/classifier/hotdogdetect_checkpoint.pth"
 python scripts/generate_hotdog.py --seed 1641 --device cuda --output results/ldm/generated_hotdog.png
 ```
 
@@ -124,12 +125,9 @@ Generation produces 112 × 112 RGB images.
 
 CUDA inference uses float32 tensors with TF32 enabled for convolutions. CPU execution remains available with `--device cpu`, but uses a different random stream and produces different images for the same seed.
 
-To evaluate the generated image with the notebook's pretrained hot-dog classifier, clone the coursework utilities into the repository root if not already present, then install the additional dependencies and download the classifier checkpoint:
+To generate an image and evaluate it with the notebook's pretrained hot-dog classifier, add `--evaluate`:
 
 ```bash
-git clone https://github.com/bkainz/icl_dl_cw2_utils.git
-python -m pip install einops matplotlib
-git lfs pull --include="checkpoints/classifier/hotdogdetect_checkpoint.pth"
 python scripts/generate_hotdog.py --seed 1641 --device cuda --evaluate
 ```
 
