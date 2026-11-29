@@ -108,7 +108,7 @@ Reproduction uses Python 3.12 and a CUDA-enabled NVIDIA GPU. From the repository
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
-python -m pip install diffusers==0.43.0
+python -m pip install diffusers==0.41.0
 git lfs install
 git lfs pull --include="checkpoints/ldm/best-model-0_869.pth"
 python scripts/generate_hotdog.py --seed 1641 --device cuda --output results/ldm/generated_hotdog.png
